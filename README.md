@@ -1,2 +1,162 @@
-# Astro
-A card based game inspired from Balatro
+<div align="center">
+
+<img src="docs/overhaul-launcher-icon.png" width="160" alt="Balatro Overhaul">
+
+# Balatro Overhaul
+
+**[Balatro](https://www.playbalatro.com/), but online: play 1v1 or in parties of up to 8, climb ranked, and build your own Jokers in the Forge. Free, works with your other mods, on PC and phone.**
+
+[![Latest release](https://img.shields.io/github/v/release/JupiterianSoul/Balatro-Overhaul?include_prereleases&label=version&color=fe5f55)](https://github.com/JupiterianSoul/Balatro-Overhaul/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/JupiterianSoul/Balatro-Overhaul/total?color=009dff)](https://github.com/JupiterianSoul/Balatro-Overhaul/releases)
+![Windows](https://img.shields.io/badge/Windows-supported-0078d4?logo=windows&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-supported-555555?logo=apple&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-supported-f0b400?logo=linux&logoColor=black)
+![Android](https://img.shields.io/badge/Android-supported-3ddc84?logo=android&logoColor=white)
+![iOS](https://img.shields.io/badge/iPhone%20%7C%20iPad-sideload-000000?logo=apple&logoColor=white)
+![Languages](https://img.shields.io/badge/languages-EN%20%7C%20FR%20%7C%20ES-8a63d2)
+
+[**Download**](https://github.com/JupiterianSoul/Balatro-Overhaul/releases/latest) &nbsp;·&nbsp; [Install guide](#install) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Report a bug](https://github.com/JupiterianSoul/Balatro-Overhaul/issues) &nbsp;·&nbsp; [Discord](https://discord.gg/uu4pu8NySP) &nbsp;·&nbsp; [Ko-fi](https://ko-fi.com/jupiteriansoull)
+
+</div>
+
+
+> [!IMPORTANT]
+> Pls buy balatro to support the devs this is just a fan made port!
+
+> [!NOTE]
+> **AI disclosure:** No generative ai or assisted code was used in the developpment of this app
+
+<div align="center">
+<a href="assets/astroloader.jpeg"><img src="docs/media/trailer.gif" width="100%" ></a>
+
+<img src="docs/media/title.jpg" width="32%" alt="Title screen"> <img src="docs/media/pvp-blind.jpg" width="32%" alt="A PvP blind online"> <img src="docs/media/battle-royale.jpg" width="32%" alt="Battle Royale">
+<img src="docs/media/forge.jpg" width="32%" alt="Drawing a joker in the Forge"> <img src="docs/media/workshop.jpg" width="32%" alt="The mod Workshop"> <img src="docs/media/casino.jpg" width="32%" alt="The Casino">
+</div>
+
+## Features(To be added)
+
+
+- Online multiplayer: 1v1 and parties up to 8, casual or ranked, with friends or random players, cross platform between PC and mobile. 
+- 4 new stakes after Gold Stake (for the masochists out there /s)
+- Custom runs with lots of customizable settings/rules, plus daily runs, random runs, and a dedicated speedrun mode !
+- The Forge: make your own mods, directly via the game's own editor, make new content; jokers, decks, tarots and more, as well as sharing them via the Workshop. 
+- Integrated Mods support : Workshop with almost all existing mods made by the awesome community, so now mods are for EVERYONE!!
+- The Casino: quests, cosmetics, minigames and more !
+- New progression system : XP, levels, quests and 200+ achievements 
+- Lots of QoL changes, including Tally Joker (a line under each Joker with its numbers), game speed change, higher FPS cap, portrait mode for mobile, multiple input types support (controller, touch controls, keyboard, trackpad...) and way way more features for you to discover !!
+- English, French and Spanish translations
+- As well as much more, but the rest is for you to discover ! Have fun !
+
+
+See the [changelog](CHANGELOG.md) for a more detailed breakdown of all the changes and features made by the Overhaul mod.
+
+## Install
+
+Get the file for your device from the [latest release](https://github.com/JupiterianSoul/Balatro-Overhaul/releases/latest):
+
+| Device | File | You need |
+|---|---|---|
+| Windows | `BalatroOverhaulLauncher-2.1-windows-x64.zip` | Balatro on Steam |
+| macOS | `BalatroOverhaulLauncher-2.1-macos.zip` | Balatro on Steam |
+| Linux | `BalatroOverhaulLauncher-2.1-linux-x86_64.tar.gz` | Balatro on Steam |
+| Android | `BalatroOverhaulLauncher-2.1-android.apk` | Balatro from Google Play |
+| iPhone / iPad | No release file yet: the IPA comes from the Build iOS IPA workflow ([guide](tools/release/ios/README.md)) | Balatro on Steam, plus AltStore or SideStore |
+
+<div align="center">
+<img src="docs/screenshots/launcher.png" width="49%" alt="The launcher on PC">
+<img src="docs/screenshots/phone-launcher.png" width="49%" alt="The launcher on Android">
+</div>
+
+<details open>
+<summary><b>Windows</b></summary>
+
+Unzip it anywhere and open `Astro.exe`. Windows will probably warn you about an unknown publisher, click **More info** then **Run anyway**.
+
+
+</details>
+
+<details>
+<summary><b>macOS</b></summary>
+
+Unzip and put `Astro` in Applications. The app isn't signed by Apple, so the first time you have to right click it, **Open**, then **Open** again. If macOS says it's damaged, run this in Terminal:
+
+```
+xattr -cr "/Applications/Astro.app"
+```
+
+After that it works like on Windows.
+
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+Unpack it and run `./astro`. Then run it
+
+</details>
+
+<details>
+
+
+<p align="center"><img src="docs/screenshots/phone-launcher-portrait.png" width="30%" alt="The launcher on a phone in portrait"></p>
+
+
+<p align="center"><img src="docs/screenshots/launcher-android.png" width="60%" alt="The Android tab of the PC launcher"></p>
+
+</details>
+
+<details>
+<summary><b>iPhone / iPad (sideload)</b></summary>
+
+There's no App Store version. The app is an unsigned IPA that you install with AltStore or SideStore. It's built by the **Build iOS IPA** workflow in this repository's Actions tab, or on your own Mac with Xcode; see [tools/release/ios](tools/release/ios/README.md). Like on Android, the app doesn't include Balatro: on first launch you import your own Steam copy (`Balatro.exe` or `Balatro.love`) from the Files app and it gets patched on the device.
+
+The iPhone and iPad port was made by [JohnG210](https://github.com/JohnG210). Thank you!
+
+</details>
+
+## Updates
+
+When there's a new version available, the game will tell you, and a button will be available for you to download the latest version. Same for the launcher. Your saves stay where they are. 
+
+
+## Online
+
+All online services runs on my own server, not LocalThunk's or Playstack's.
+
+Your account is just your name and a random key stored on your device. Crash reports are on by default: they send the error, the version, your platform and your mod list, nothing personal, and you can turn them off in Settings > Account. No ads, no tracking.
+
+If you want your account deleted, open an issue. The server is maintained by me only, as well as the whole mod, so keep in mind that you will sometimes encounter some issues. If you have any problem, or suggestion, see below on how to inform me. 
+
+
+
+## License
+
+All the Overhaul's own code, art and text is free software under the [GNU GPL v3](LICENSE) (copyright and scope notes in [COPYRIGHT.md](COPYRIGHT.md)): you can use it, study it, change it and share it, as long as your version stays under the GPL with its source and keeps the credits. It does not cover Balatro, which belongs to LocalThunk and Playstack and is not included here, and the parts made by others keep their own licenses, see [LICENSES](LICENSES).
+
+### Licences of the projects the Astro is built on
+
+These keep their own authors and licences. Full texts are in [LICENSES](LICENSES), and the files that were ported are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+| Project | By | Licence | Used for |
+|---|---|---|---|
+| [Balatro Multiplayer](https://github.com/Balatro-Multiplayer/BalatroMultiplayer) | Virtualized and the BMP team | GPL v3 | The multiplayer is based on it |
+| [Steamodded](https://github.com/Steamodded/smods) | The Steamodded team | GPL v3 | Bundled and modified (changes in `game/files/smods/OVERHAUL_CHANGES.md`) |
+| [Balatro-DeckCreator](https://github.com/adambennett/Balatro-DeckCreator) | adambennett | GPL v3 | The Deck Creator is ported from it |
+| [Cryptid](https://github.com/MathIsFun0/Cryptid) | MathIsFun_ and the Cryptid team | GPL v3 | Some of the Deck Creator's random logic follows it |
+| [nativefs](https://github.com/EngineerSmith/nativefs) | megagrump, fork by EngineerSmith | MIT | File access, used by Steamodded |
+| [json.lua](https://github.com/rxi/json.lua) | rxi | MIT | JSON |
+| [Balatro Mod Index](https://github.com/skyline69/balatro-mod-index) | Efe and its contributors | MIT | The Workshop's list of mods |
+| [LOVE](https://love2d.org) 11.5 | The LOVE Development Team | zlib and others | The game engine |
+| [Lovely Injector](https://github.com/ethangreen-dev/lovely-injector) | ethangreen-dev | MIT | The Overhaul reads mods made for it |
+
+Balatro belongs to LocalThunk and Playstack and is not included.
+
+## Credits
+
+Made by JupiterianSoul. Special thanks to Samlegeek63 and Monoceros for helping me test and find bugs ! Thanks to OkiMaSha for the idea of playing solo while you wait for a match and the bug report behind it.
+
+Uses LÖVE 11.5, Steamodded, nativefs, json.lua and the Balatro Mod Index. Thanks to Lovely Injector. The Deck Creator is ported from Balatro-DeckCreator by adambennett, and some of its random logic follows Cryptid. Every project the Overhaul is built on, with its author and licence, is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The multiplayer is based on [Balatro Multiplayer](https://github.com/Balatro-Multiplayer/BalatroMultiplayer) by Virtualized and the BMP team, who did multiplayer first. Thank you.
+
+This is a fan mod. It's not made or endorsed by LocalThunk or Playstack, and Balatro belongs to them. Go buy it.
