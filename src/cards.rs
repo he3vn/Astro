@@ -1,0 +1,1 @@
+// This will define a card know the value of each card the multi etc im going to scale it down a little
