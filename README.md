@@ -13,7 +13,7 @@
 ![Linux](https://img.shields.io/badge/Linux-supported-f0b400?logo=linux&logoColor=black)
 ![Languages](https://img.shields.io/badge/languages-EN%20%7C%20FR%20%7C%20ES-8a63d2)
 
-[**Download**](https://github.com/he3vn/Astro/releases/latest) &nbsp;·&nbsp; [Install guide](#install) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Report a bug](https://github.com/he3vn/Astro/issues) &nbsp;·&nbsp; [Discord](https://discord.gg/uu4pu8NySP) &nbsp;·&nbsp; [Ko-fi](https://ko-fi.com/jupiteriansoull)
+[**Download**](https://github.com/he3vn/Astro/releases/latest) &nbsp;·&nbsp; [Install guide](#install) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Report a bug](https://github.com/he3vn/Astro/issues) &nbsp;·&nbsp; [Discord](https://discord.gg/uu4pu8NySP) &nbsp;·&nbsp;
 
 </div>
 
