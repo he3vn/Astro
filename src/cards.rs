@@ -1,5 +1,6 @@
 // This will define a card know the value of each card the multi etc im going to scale it down a little for an mvp so like yh
-
+use std::collectons::HashSet;
+use std::fmt;
 //Im going to define the basic stuff from cards so i can do all the logic from that.
 #[derive(Debug,Clone,Copy,PartialEq,Eq,Hash)]
 pub enum Suit {
@@ -33,64 +34,38 @@ pub struct Card {
 }
 
 //I wrote by hand the different cads you can get :(
+pub const ALL_SUITS: [Suit; 4] = [Suit::Spades, Suit::Hearts, Suit::Clubs, Suit::Diamonds];
+pub const ALL_RANKS: [Rank; 13] = [
+    Rank::Two, Rank::Three, Rank::Four, Rank::Five, Rank::Six, Rank::Seven, Rank::Eight, Rank::Nine, Rank::Ten, Rank::Jack, Rank::Queen, Rank::King, Rank::Ace,
+];
+
 pub fn standard_deck() -> Vec<Card> {
-    vec![
-        Card { suit: Suit::Spades, rank: Rank::Two },
-        Card { suit: Suit::Spades, rank: Rank::Three },
-        Card { suit: Suit::Spades, rank: Rank::Four },
-        Card { suit: Suit::Spades, rank: Rank::Five },
-        Card { suit: Suit::Spades, rank: Rank::Six },
-        Card { suit: Suit::Spades, rank: Rank::Seven },
-        Card { suit: Suit::Spades, rank: Rank::Eight },
-        Card { suit: Suit::Spades, rank: Rank::Nine },
-        Card { suit: Suit::Spades, rank: Rank::Ten },
-        Card { suit: Suit::Spades, rank: Rank::Jack },
-        Card { suit: Suit::Spades, rank: Rank::Queen },
-        Card { suit: Suit::Spades, rank: Rank::King },
-        Card { suit: Suit::Spades, rank: Rank::Ace },
-
-        Card { suit: Suit::Hearts, rank: Rank::Two },
-        Card { suit: Suit::Hearts, rank: Rank::Three },
-        Card { suit: Suit::Hearts, rank: Rank::Four },
-        Card { suit: Suit::Hearts, rank: Rank::Five },
-        Card { suit: Suit::Hearts, rank: Rank::Six },
-        Card { suit: Suit::Hearts, rank: Rank::Seven },
-        Card { suit: Suit::Hearts, rank: Rank::Eight },
-        Card { suit: Suit::Hearts, rank: Rank::Nine },
-        Card { suit: Suit::Hearts, rank: Rank::Ten },
-        Card { suit: Suit::Hearts, rank: Rank::Jack },
-        Card { suit: Suit::Hearts, rank: Rank::Queen },
-        Card { suit: Suit::Hearts, rank: Rank::King },
-        Card { suit: Suit::Hearts, rank: Rank::Ace },
-
-        Card { suit: Suit::Clubs, rank: Rank::Two },
-        Card { suit: Suit::Clubs, rank: Rank::Three },
-        Card { suit: Suit::Clubs, rank: Rank::Four },
-        Card { suit: Suit::Clubs, rank: Rank::Five },
-        Card { suit: Suit::Clubs, rank: Rank::Six },
-        Card { suit: Suit::Clubs, rank: Rank::Seven },
-        Card { suit: Suit::Clubs, rank: Rank::Eight },
-        Card { suit: Suit::Clubs, rank: Rank::Nine },
-        Card { suit: Suit::Clubs, rank: Rank::Ten },
-        Card { suit: Suit::Clubs, rank: Rank::Jack },
-        Card { suit: Suit::Clubs, rank: Rank::Queen },
-        Card { suit: Suit::Clubs, rank: Rank::King },
-        Card { suit: Suit::Clubs, rank: Rank::Ace },
-
-        Card { suit: Suit::Diamonds, rank: Rank::Two },
-        Card { suit: Suit::Diamonds, rank: Rank::Three },
-        Card { suit: Suit::Diamonds, rank: Rank::Four },
-        Card { suit: Suit::Diamonds, rank: Rank::Five },
-        Card { suit: Suit::Diamonds, rank: Rank::Six },
-        Card { suit: Suit::Diamonds, rank: Rank::Seven },
-        Card { suit: Suit::Diamonds, rank: Rank::Eight },
-        Card { suit: Suit::Diamonds, rank: Rank::Nine },
-        Card { suit: Suit::Diamonds, rank: Rank::Ten },
-        Card { suit: Suit::Diamonds, rank: Rank::Jack },
-        Card { suit: Suit::Diamonds, rank: Rank::Queen },
-        Card { suit: Suit::Diamonds, rank: Rank::King },
-        Card { suit: Suit::Diamonds, rank: Rank::Ace },
-    ]
+    let mut deck = Vec::with_capacity(52);
+    for suit in ALL_SUITS {
+        for rank in ALL_RANKS {
+            deck.push(Card { suit, rank });
+        }
+    }
+    deck
 }
+
 //Im going to add the multis
-impl Rank {}
+impl Rank {
+    pub fn chips(self) -> u32 {
+        match self {
+            Rank::Two => 2,
+            Rank::Three => 3,
+            Rank::Four => 4,
+            Rank::Five => 5,
+            Rank::Six => 6,
+            Rank::Seven => 7,
+            Rank::Eight => 8,
+            Rank::Nine => 9,
+            Rank::Ten => 10,
+            Rank::Jack => 10,
+            Rank::Queen => 10,
+            Rank::King => 10,
+            Rank::Ace => 11,
+        }
+    }
+}
