@@ -1,4 +1,4 @@
     Checking astro v0.1.0 (/Users/papemalicksene/Documents/Github Projects/Astro)
-error: could not compile `astro` (bin "astro") due to 1 previous error
+error: could not compile `astro` (bin "astro" test) due to 2 previous errors
 warning: build failed, waiting for other jobs to finish...
-error: could not compile `astro` (bin "astro" test) due to 1 previous error
+error: could not compile `astro` (bin "astro") due to 2 previous errors

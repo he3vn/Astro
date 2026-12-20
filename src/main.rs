@@ -6,72 +6,171 @@ mod game;
 //also without fn main i dont get suggestions and i had rather code like this even js a little
 mod jokers;
 mod scoring;
-use std::io::{self, BufRead, Write}{self,BufRead,Write};
+use std::collections::VecDeque;
+use std::io::{self, Write};//duplicate std was the issue
 use game::{GameState, Phase, PlayerAction};
+//i will add an like a representation of command then map it to PlayerAction.
+enum ParsedCommand {
+    ToggleList(Vec<usize>),
+    Play,
+    Discard,
+    Buy(usize),
+    Reroll,
+    Next,
+    Help,
+    Quit,
+    Invalid(String),
+}
+//now i map it to keybinds so players cann press
+fn parse_command(raw: &str) -> ParsedCommand {
+    let tokens: Vec<&str>=raw.split_whitespace().collect();
+    if tokens.is_empty() {
+        return ParsedCommand::Invalid(String::new());
+    }
+    match tokens[0].to_lowercase().as_str() {
+        "q" => ParsedCommand::Quit,
+        "quit" =>ParsedCommand::Quit,
+        "h" => ParsedCommand::Help,
+        "help" =>ParsedCommand::Help,
+        "p" =>ParsedCommand::Play,
+        "play"=>ParsedCommand::Play,
+        "d"=>ParsedCommand::Discard,
+        "discard"=>ParsedCommand::Discard,
+        "r"=>ParsedCommand::Reroll,
+        "reroll"=>ParsedCommand::Reroll,
+        "n"=>ParsedCommand::Next,
+        "next"=>ParsedCommand::Next,
+        "b" => {
+            if tokens.len() != 2 {
+                return ParsedCommand::Invalid(String::from("buy takes 1 slot index"));
+            }
+            match tokens[1].parse::<usize>() {
+                Ok(slot) =>ParsedCommand::Buy(slot),
+                Err(_) => ParsedCommand::Invalid(String::from("slot must be a number")),
+            }
+        }
+        "buy" => {
+            if tokens.len() !=2 {
+                return ParsedCommand::Invalid(String::from("buy takes  1 slot index"));
+            }
+            match tokens[1].parse::<usize>() {
+                Ok(slot)=>ParsedCommand::Buy(slot),
+                Err(_)=>ParsedCommand::Invalid(String::from("slot must be an number")),
+            }
+        }
+        "s" => {
+            let mut list=Vec::new();
+            for t in &tokens[1..] {
+                if let Ok(idx)=t.parse::<usize>() {
+                    list.push(idx);
+                }
+            }
+            ParsedCommand::ToggleList(list)
+        }
+        "sel" => {
+            let mut list=Vec::new();
+            for  t in &tokens[1..] {
+                if let Ok(idx)=t.parse::<usize>() {
+                    list.push(idx);
+                }
+            }
+            ParsedCommand::ToggleList(list)
+        }
+        "select" => {
+            let mut list=Vec::new();
+            for t in &tokens[1..] {
+                if let Ok(idx)=t.parse::<usize>() {
+                    list.push(idx);
+                }
+            }
+            ParsedCommand::ToggleList(list)
 
-fn dump_state(state:&GameState,turn: u32) {
-    println!("--- Turn {turn} ---");
-    println!("phase={:?} ante={} blind={}",state.phase,state.ante,state.blind_index);
-    println!(
-        "score={}/{} hands={} discards={} money={}",
-        state.current_score,state.target_score,state.hands_left,state.discards_left,state.money
-    );
-    println!("hand={:?}", state.hand);
-    println!("selected={:?}", state.selected);
-    println!("jokers={:?}", state.jokers);
-    println!("shop={:?}", state.shop_jokers);
+        }
+        other => ParsedCommand::Invalid(format!("unrecognized command: {other}")),
+
+    }
 }
-//Now its finally time for real controls now if u wanna do stuff u can js type it 
-fn handle_line(state: &mut GameState, raw: &str) -> bool {
-    let cmd=raw.trim().to_lowercase();
-    if cmd.is_empty() {
-        return true;
+fn push_log(log: &mut VecDeque<String>, entry: String) {
+    if log.len() >=8 {
+        log.pop_front();
     }
-    if cmd =="quit" {
-        return false;
-    }
-    if cmd =="exit" {
-        return false;
-    }
-    if cmd=="play" {
-        state.apply(PlayerAction::PlaySelected);
-    } else if cmd=="discard" {
-        state.apply(PlayerAction::DiscardSelected);
-    } else if cmd=="reroll" {
-        state.apply(PlayerAction::RerollShop);
-    } else if cmd="next" {
-        state.apply(PlayerAction::NextBlind);
-    } else if cmd.starts_with("buy") {
-        println!("Buy parser not implemented yet :sob");
-    } else if let Ok(idx)=cmd.parse::<usize>() {
-        state.apply(PlayerAction::ToggleSelect(idx));
-    } else {
-        println!("Unknown: {cmd}");
-    }
-    true
+    log.push_back(entry);
 }
+fn print_cards(state: &GameState) {
+    for (i,card) in state.hand.iter().enumerate() {
+        let sel=if state.selected.get(i).copied().unwrap_or(false) { "[X]" } else { "[ ]" };
+        println!(" {i}: {sel} {card}");
+    }
+}
+
 fn main() {
-    let mut state=GameState::new(1337);
-    let stdin=io::stdin();
-    let mut lines=stdin.lock().lines();
-    let mut turn: u32=0;
-
+    let mut state=GameState::new(9001);
+    let mut log:VecDeque<String>=VecDeque::new();
+    let mut local_picks:Vec<usize>=Vec::new();
     loop {
-        turn+=1;
-        dump_state(&state, turn);
-        if state.phase==Phase::GameOver{
-            println!("Game OVER.");
+        println!(
+            "\n=== ASTRO | Ante {} Blind {} | {:?} ===",
+            state.ante,
+            state.blind_index+1,
+            state.phase
+        );
+        println!(
+            "Score: {}/{} | Hands: {} | Discards: {} | Cash: ${}",
+            state.current_score, state.target_score, state.hands_left, state.discards_left, state.money
+        );
+        println!("Local picks (desynced): {:?}",local_picks);
+        print_cards(&state);
+        if state.phase==Phase::GameOver {
+            println!("Run ended:: {}",state.status_message);
             break;
         }
-        print!("cmd> ");
+        print!("astro> ");
         let _=io::stdout().flush();
-        let line=match lines.next() {
-            Some(Ok(l)) => l,
-            _ => break,
-        };
-        if !handle_line(&mut state, line) {
+        let mut input=String::new();
+        if io::stdin().read_line(&mut input).is_err() {
             break;
         }
-        println!("Current status: {}", state.status_message);
+        match parse_command(&input) {
+            ParsedCommand::Quit => break,
+            ParsedCommand::Help => {
+                println!("Select <i...>,play,discard,buy <slot>,reroll,next,quit");
+            }
+            ParsedCommand::ToggleList(list) => {
+                for idx in list {
+                    local_picks.push(idx);
+                    state.apply(PlayerAction::ToggleSelect(idx));
+                }
+            }
+            ParsedCommand::Play=> {
+                state.apply(PlayerAction::PlaySelected);
+                local_picks.clear();
+                push_log(&mut log, state.status_message.clone());
+            }
+            ParsedCommand::Discard => {
+                state.apply(PlayerAction::DiscardSelected);
+                local_picks.clear();
+                push_log(&mut log, state.status_message.clone());
+            }
+            ParsedCommand::Buy(slot)=> {
+                state.apply(PlayerAction::BuyShopJoker(slot));
+                push_log(&mut log,state.status_message.clone());
+            }
+            ParsedCommand::Reroll => {
+                state.apply(PlayerAction::NextBlind);
+                push_log(&mut log, state.status_message.clone());
+            }
+            ParsedCommand::Next => {
+                state.apply(PlayerAction::NextBlind);
+                push_log(&mut log, state.status_message.clone());
+            }
+            ParsedCommand::Invalid(msg) => {
+                if !msg.is_empty() {
+                    println!("Error: {msg}");
+                }
+            }
+        }
+        for entry in &log {
+            println!(" log: {entry}");
+        }
     }
 }

@@ -1,0 +1,1 @@
+//This is going to be where i put all the jokers for now i will restrict it and and as needed but yh wont be too much
