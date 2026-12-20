@@ -33,7 +33,7 @@ pub struct Card {
     pub rank: Rank,
 }
 
-//I wrote by hand the different cads you can get :(
+//I rewrote using a looop instead of by hand like before im learning as i go
 pub const ALL_SUITS: [Suit; 4] = [Suit::Spades, Suit::Hearts, Suit::Clubs, Suit::Diamonds];
 pub const ALL_RANKS: [Rank; 13] = [
     Rank::Two, Rank::Three, Rank::Four, Rank::Five, Rank::Six, Rank::Seven, Rank::Eight, Rank::Nine, Rank::Ten, Rank::Jack, Rank::Queen, Rank::King, Rank::Ace,

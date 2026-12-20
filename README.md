@@ -38,6 +38,7 @@
 - [ ] Implement card, deck, hand, and poker hand evaluation logic
 - [ ] Build the blind progression loop (Small / Big / Boss Blinds, Antes, scoring)
 - [ ] Add Shop, economy (money, interest), Tarots, Planets, and core Jokers
+- [ ] Make it teraminal based then build Ui
 - [ ] Build UI layout (cards, buttons, menus, HUD, Tally Joker readouts)
 
 ### Phase 2: Online Multiplayer
