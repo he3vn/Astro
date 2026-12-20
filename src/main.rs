@@ -133,9 +133,9 @@ fn print_help() {
     println!(" clear" Deselect the cards u selected);
     println!(" play /p" Play cards u selected);
     println!(" discard / d" Discard the cards u selected);
-    println!(" buy <slot> / b" This is to buy a joker from that slot)
-    println!(" reroll / r" use this to reroll shop)
-    println!(" next / n" use to advance to next blind)
+    println!(" buy <slot> / b" This is to buy a joker from that slot);
+    println!(" reroll / r" use this to reroll shop);
+    println!(" next / n" use to advance to next blind);
     println!(" quit / q" exit the game its js "break" on rust);
 }
 fn main() {;
