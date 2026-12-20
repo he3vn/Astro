@@ -10,60 +10,107 @@ pub enum Phase {
     Shop,
     GameOver,
 }
+//Added more SPECIFIC player actions  should have done that before :sob now
 #[derive(Debug,Clone)]
 pub enum PlayerAction {
-    Select(usize),
-    Play,
-    Discard,
-    Buy(usize),
-    Next,
+    ToggleSelected(usize),
+    PlaySelected,
+    DiscardSelected,
+    BuyShopJoker(usize),
+    RerollShop,
+    NextBlind,
 }
 //The reason i chose u32 its because its around 4 billion numbers
 //and my mods are going to push it crazy so i might even get integer workflow but this good for now
 //but sicne its terminal based ima keep it u32 then u64 later
 pub struct GameState {
     pub ante: u32,
-    pub blind: u32,
-    pub target: u32,
-    pub score: u32,
+    pub blind_index: u32,
+    pub target_score: u32,
+    pub current_score: u32,
     pub hands_left: u32,
     pub discards_left: u32,
     pub money: u32,
-    pub phase: Phase,
-    pub deck: Deck,
-    pub hand: Vec<Card>,
-    pub selected_indices: Vec<usize>,
-    pub jokers: Vec<Joker>,
-    pub shop_jokers: Vec<Joker>,
-    pub last_score: Option<ScoreBreakdown>,
-    pub status: String,
+    pub max_jokers:usize,
+    pub hand_size:usize,
+    pub phase:Phase,
+    pub deck:Deck,
+    pub hand:Vec<Card>,
+    pub selected:Vec<bool>,
+    pub jokers:Vec<Joker>,
+    pub shop_jokers:Vec<Option<Joker>>,
+    pub last_score:Option<ScoreBreakdown>,
+    pub status_message:String,
 }
 
 impl GameState {
     pub fn new(seed: u64) -> Self {
         let mut deck = Deck::new_standard(seed);
+        let hand_size=8;
         let mut hand = Vec::new();
-        for _ in 0..8 {
-            if let Some(c) = deck.draw() {
-                hand.push(c);
+        for _ in 0..hand_size {
+            if let Some(card) = deck.draw() {
+                hand.push(card);
             }
         }
+        let selected=vec![false;hand.len()];
+        let all=catalog();
         Self {
             ante:1,
-            blind:0,
-            target:300,
-            score:0,
+            blind_index:0,
+            target_score:300,
+            current_score:0,
             hands_left:4,
             discards_left:3,
             money:4,
+            max_jokers:5,
+            hand_size,
             phase:Phase::Playing,
             deck,
             hand,
-            selected_indices:Vec::new(),
-            jokers:Vec::new(),
-            shop_jokers:catalog().into_iter().take(2).collect(),
+            selected,
+            jokers: Vec::new(),
+            shop_jokers: vec![Some(all[0].clone()), Some(all[1].clone())],
             last_score:None,
-            status:String::from("Ready"),
+            status_message: String::from("Select ze cards."),
+        }
+    }
+    fn remove_selected_and_refill(&mut self) {
+        let mut indices=Vec::new();
+        for i in 0..self.selected.len() {
+            if self.selected[i] {
+                indices.push(i);
+            }
+        }
+        for &i in indices.iter().rev() {
+            self.hand.rremove(i);
+        }
+        if self.deck.remaining() < self.hand_size {
+            self.deck.reset_and_shuffle();
+        }
+        while self.hand.len() < self.hand_size {
+            if let Some(c) = self.deck.draw() {
+                self.hand.push(c)
+            } else {
+                break;
+            }
+        }
+        self.selected=vec![false;self.hand.len()];
+    }
+    pub fn apply(&mut self,action:Playeraction) {
+        match action {
+            PlayerAction::ToggleSelect(idx) => {
+                if idx < self.selected.len() {
+                    self.selected[idx]=!self.selected[idx];
+                }
+            }
+            PlayerAction::PlaySelected => {
+                let mut played=Vec::new();
+                for i in 0..self.hand.len() {
+                    if self.selected[i]
+                    played.push(self.hand[i]);
+                }
+            }
         }
     }
     fn toggle_card(&mut self,idx:usize) {

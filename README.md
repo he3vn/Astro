@@ -67,13 +67,10 @@
 - Online multiplayer: 1v1 and parties up to 8, casual or ranked, with friends or random players, cross-platform across Windows, macOS, and Linux.
 - 4 new stakes after Gold Stake (for the masochists out there /s)
 - Custom runs with lots of customizable settings/rules, plus daily runs, random runs, and a dedicated speedrun mode!
-- The Forge: make your own mods directly via the game's own editor, make new content (jokers, decks, tarots, and more), and share them via the Workshop.
-- Integrated mods support: Workshop with almost all existing mods made by the awesome community, so now mods are for EVERYONE!!
+- Mods and like collab cards
+-Official workshop mods integration maybe
 - The Casino: quests, cosmetics, minigames, and more!
-- New progression system: XP, levels, quests, and 200+ achievements
-- Lots of QoL changes, including Tally Joker (a line under each Joker with its numbers), game speed change, higher FPS cap, multiple input types support (controller, keyboard, trackpad...), and way more features for you to discover!!
-- English, French, and Spanish translations
-- As well as much more, but the rest is for you to discover! Have fun!
+- Lots of QoL changes  from me
 
 See the [changelog](CHANGELOG.md) for a more detailed breakdown of all the changes and features made by Astro.
 
