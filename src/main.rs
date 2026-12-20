@@ -128,17 +128,17 @@ fn print_hud(state: &GameState, history: &VecDeque<String>) {
 }
 //FINALLY THE REAL HELP MENU OMG SO MUCH TRIAL AD ERRORS
 fn print_help() {
-    println!("Commands:"    Sorry this is a little long);
-    println!(" 0.7 (one or more)" Use the keybinds to select card);
-    println!(" clear" Deselect the cards u selected);
-    println!(" play /p" Play cards u selected);
-    println!(" discard / d" Discard the cards u selected);
-    println!(" buy <slot> / b" This is to buy a joker from that slot);
-    println!(" reroll / r" use this to reroll shop);
-    println!(" next / n" use to advance to next blind);
-    println!(" quit / q" exit the game its js "break" on rust);
+    println!("Commands: Sorry this is a little long");
+    println!(" 0.7 (one or more) Use the keybinds to select card");
+    println!(" clear Deselect the cards u selected");
+    println!(" play /p Play cards u selected");
+    println!(" discard / d Discard the cards u selected");
+    println!(" buy <slot> / b This is to buy a joker from that slot");
+    println!(" reroll / r use this to reroll shop");
+    println!(" next / n use to advance to next blind");
+    println!(" quit / q exit the game its js \"break\" on rust");
 }
-fn main() {;
+fn main() {
     let seed=parse_seed_from_args();
     let mut state=GameState::new(seed);
     let mut history:VecDeque<String>=VecDeque::new();
@@ -170,7 +170,7 @@ fn main() {;
             "h"=>print_help(),
             "help"=>print_help(),
             "clear"=> {
-                clear_selection((&mut state));
+                clear_selection(&mut state);
                 state.status_message=String::from("Cleared selection.");
                 push_history(&mut history, state.status_message.clone());
             }
@@ -191,7 +191,7 @@ fn main() {;
                 state.apply(PlayerAction::DiscardSelected);
                 push_history(&mut history, state.status_message.clone());
             }
-            "discard"={
+            "discard"=> {
                 state.apply(PlayerAction::DiscardSelected);
                 push_history(&mut history, state.status_message.clone());
             }
@@ -215,6 +215,9 @@ fn main() {;
                 if let Some(slot) = parts.get(1).and_then(|s| s.parse::<usize>().ok()) {
                     state.apply(PlayerAction::BuyShopJoker(slot));
                     push_history(&mut history, state.status_message.clone());
+                } else {
+                    println!("Usage: buy<slot>");
+                }
             }
             "buy"=> {
                 if let Some(slot) = parts.get(1).and_then(|s| s.parse::<usize>().ok()) {
@@ -231,12 +234,13 @@ fn main() {;
                         state.apply(PlayerAction::ToggleSelect(idx));
                         toggled+=1;
                     } else {
-                        println!("Unknown token: {token}")
+                        println!("Unknown token: {token}");
                     }
                 }
                 if toggled >0 {
                     push_history(&mut history, state.status_message.clone());
                 }
             }
+        }
     }
 }
