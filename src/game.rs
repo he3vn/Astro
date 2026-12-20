@@ -8,12 +8,13 @@ use crate::scoring::{score_hand, ScoreBreakdown};
 pub enum Phase {
     Playing,
     Shop,
+    Victory,
     GameOver,
 }
 //Added more SPECIFIC player actions  should have done that before :sob now
 #[derive(Debug,Clone)]
 pub enum PlayerAction {
-    ToggleSelected(usize),
+    ToggleSelect(usize),
     PlaySelected,
     DiscardSelected,
     BuyShopJoker(usize),
@@ -50,14 +51,14 @@ impl GameState {
         let hand_size=8;
         let mut hand=Vec::new();
         for _ in 0..hand_size{
-            if let Some(card)=deck.draw {
+            if let Some(card)=deck.draw() {
                 hand.push(card);
             }
         }
         let selected=vec![false;hand.len()];
         let mut state=Self {
             ante:1,
-            blind_inex:0,
+            blind_index:0,
             target_score:Self::blind_target(1,0),
             current_score:0,
             hands_left:4,
@@ -168,7 +169,7 @@ impl GameState {
 
                 }
                 let breakdown=score_hand(&played,&self.jokers,self.discards_left);
-                self.current_score+=brakdown.total;
+                self.current_score+=breakdown.total;
                 self.hands_left-=1;
                 self.status_message = format!(
                     "Played {} for {} ({} x {}).",
@@ -176,7 +177,7 @@ impl GameState {
                 );
                 self.last_score=Some(breakdown);
                 let mut rev=indices.clone();
-                rev.reserve();
+                rev.reverse();
                 for i in rev {
                     self.hand.remove(i);
                 }
@@ -191,7 +192,7 @@ impl GameState {
                     );
                 } else if self.hands_left==0 {
                     self.phase=Phase::GameOver;
-                    self.status_message=String::from("Out of hands gng. the Game is over.")
+                    self.status_message=String::from("Out of hands gng. the Game is over.");
                 }
             }
             PlayerAction::DiscardSelected => {
@@ -214,7 +215,7 @@ impl GameState {
                 }
                 self.discards_left-=1;
                 self.refill_hand();
-                self.status_message=format!("dIscarded {} card(s)." indices.len());
+                self.status_message=format!("dIscarded {} card(s).", indices.len());
             }
             PlayerAction::BuyShopJoker(slot) => {
                 if self.phase!=Phase::Shop {
