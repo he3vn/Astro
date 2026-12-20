@@ -1,176 +1,242 @@
-//This is going to be like the one that take all the modules from all the files u can do mod to take the file from each it also starts the run.
 mod cards;
 mod game;
-//you re prob wondering why im doing main.rs before the actual files i need to wire up
-//Im doing it bec when working on the other ones i want it to work directly rather that instead
-//also without fn main i dont get suggestions and i had rather code like this even js a little
 mod jokers;
 mod scoring;
+
 use std::collections::VecDeque;
-use std::io::{self, Write};//duplicate std was the issue
+use std::env;
+use std::io::{self, BufRead, Write};
+
 use game::{GameState, Phase, PlayerAction};
-//i will add an like a representation of command then map it to PlayerAction.
-enum ParsedCommand {
-    ToggleList(Vec<usize>),
-    Play,
-    Discard,
-    Buy(usize),
-    Reroll,
-    Next,
-    Help,
-    Quit,
-    Invalid(String),
-}
-//now i map it to keybinds so players cann press
-fn parse_command(raw: &str) -> ParsedCommand {
-    let tokens: Vec<&str>=raw.split_whitespace().collect();
-    if tokens.is_empty() {
-        return ParsedCommand::Invalid(String::new());
-    }
-    match tokens[0].to_lowercase().as_str() {
-        "q" => ParsedCommand::Quit,
-        "quit" =>ParsedCommand::Quit,
-        "h" => ParsedCommand::Help,
-        "help" =>ParsedCommand::Help,
-        "p" =>ParsedCommand::Play,
-        "play"=>ParsedCommand::Play,
-        "d"=>ParsedCommand::Discard,
-        "discard"=>ParsedCommand::Discard,
-        "r"=>ParsedCommand::Reroll,
-        "reroll"=>ParsedCommand::Reroll,
-        "n"=>ParsedCommand::Next,
-        "next"=>ParsedCommand::Next,
-        "b" => {
-            if tokens.len() != 2 {
-                return ParsedCommand::Invalid(String::from("buy takes 1 slot index"));
-            }
-            match tokens[1].parse::<usize>() {
-                Ok(slot) =>ParsedCommand::Buy(slot),
-                Err(_) => ParsedCommand::Invalid(String::from("slot must be a number")),
-            }
-        }
-        "buy" => {
-            if tokens.len() !=2 {
-                return ParsedCommand::Invalid(String::from("buy takes  1 slot index"));
-            }
-            match tokens[1].parse::<usize>() {
-                Ok(slot)=>ParsedCommand::Buy(slot),
-                Err(_)=>ParsedCommand::Invalid(String::from("slot must be an number")),
-            }
-        }
-        "s" => {
-            let mut list=Vec::new();
-            for t in &tokens[1..] {
-                if let Ok(idx)=t.parse::<usize>() {
-                    list.push(idx);
-                }
-            }
-            ParsedCommand::ToggleList(list)
-        }
-        "sel" => {
-            let mut list=Vec::new();
-            for  t in &tokens[1..] {
-                if let Ok(idx)=t.parse::<usize>() {
-                    list.push(idx);
-                }
-            }
-            ParsedCommand::ToggleList(list)
-        }
-        "select" => {
-            let mut list=Vec::new();
-            for t in &tokens[1..] {
-                if let Ok(idx)=t.parse::<usize>() {
-                    list.push(idx);
-                }
-            }
-            ParsedCommand::ToggleList(list)
 
+fn parse_seed_from_args() -> u64 {
+    let mut args = env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--seed" {
+            if let Some(val) = args.next() {
+                if let Ok(parsed) = val.parse::<u64>() {
+                    return parsed;
+                }
+            }
         }
-        other => ParsedCommand::Invalid(format!("unrecognized command: {other}")),
+    }
+    2026
+}
 
-    }
-}
-fn push_log(log: &mut VecDeque<String>, entry: String) {
-    if log.len() >=8 {
-        log.pop_front();
-    }
-    log.push_back(entry);
-}
-fn print_cards(state: &GameState) {
-    for (i,card) in state.hand.iter().enumerate() {
-        let sel=if state.selected.get(i).copied().unwrap_or(false) { "[X]" } else { "[ ]" };
-        println!(" {i}: {sel} {card}");
+fn clear_selection(state: &mut GameState) {
+    for i in 0..state.selected.len() {
+        if state.selected[i] {
+            state.apply(PlayerAction::ToggleSelect(i));
+        }
     }
 }
 
-fn main() {
-    let mut state=GameState::new(9001);
-    let mut log:VecDeque<String>=VecDeque::new();
-    let mut local_picks:Vec<usize>=Vec::new();
+fn print_jokers(state: &GameState) {
+    print!("Jokers ({}/{}): ", state.jokers.len(), state.max_jokers);
+    if state.jokers.is_empty() {
+        println!("none");
+        return;
+    }
+    for (i, j) in state.jokers.iter().enumerate() {
+        if i > 0 {
+            print!(", ");
+        }
+        print!("{} (${})", j.name, j.cost);
+    }
+    println!();
+}
+
+fn print_last_score(state: &GameState) {
+    if let Some(ref b) = state.last_score {
+        println!(
+            "Last Hand: {} | {} chips x {} mult = {}",
+            b.hand_type, b.chips, b.mult, b.total
+        );
+    }
+}
+
+fn print_hand(state: &GameState) {
+    println!("Hand (toggle indices with numbers, e.g. `0 2 4`):");
+    for (i, card) in state.hand.iter().enumerate() {
+        let mark = if state.selected.get(i).copied().unwrap_or(false) {
+            "*"
+        } else {
+            " "
+        };
+        println!("  [{i}] {mark} {card}");
+    }
+}
+
+fn print_shop(state: &GameState) {
+    println!("Shop (Cash: ${}):", state.money);
+    for (slot, entry) in state.shop_jokers.iter().enumerate() {
+        match entry {
+            Some(j) => println!("  [{slot}] {} — ${} ({})", j.name, j.cost, j.description),
+            None => println!("  [{slot}] [SOLD]"),
+        }
+    }
+}
+
+fn push_history(history: &mut VecDeque<String>, line: String) {
+    if history.len() >= 5 {
+        history.pop_front();
+    }
+    history.push_back(line);
+}
+
+fn print_hud(state: &GameState, history: &VecDeque<String>) {
+    println!("\n============================================================");
+    println!(
+        "Phase: {:?} | Ante {} Blind {} | Score: {}/{}",
+        state.phase,
+        state.ante,
+        state.blind_index + 1,
+        state.current_score,
+        state.target_score
+    );
+    println!(
+        "Hands: {} | Discards: {} | Cash: ${} | Deck remaining: {}",
+        state.hands_left,
+        state.discards_left,
+        state.money,
+        state.deck.remaining()
+    );
+    print_jokers(state);
+    print_last_score(state);
+    println!("------------------------------------------------------------");
+
+    match state.phase {
+        Phase::Playing => {
+            print_hand(state);
+            println!("Commands: <idx...> | clear | play | discard | help | quit");
+        }
+        Phase::Shop => {
+            print_shop(state);
+            println!("Commands: buy <slot> | reroll | next | help | quit");
+        }
+        Phase::Victory | Phase::GameOver => {
+            println!("Result: {}", state.status_message);
+        }
+    }
+
+    if !history.is_empty() {
+        println!("Recent:");
+        for item in history {
+            println!("  - {item}");
+        }
+    }
+}
+//FINALLY THE REAL HELP MENU OMG SO MUCH TRIAL AD ERRORS
+fn print_help() {
+    println!("Commands:"    Sorry this is a little long);
+    println!(" 0.7 (one or more)" Use the keybinds to select card);
+    println!(" clear" Deselect the cards u selected);
+    println!(" play /p" Play cards u selected);
+    println!(" discard / d" Discard the cards u selected);
+    println!(" buy <slot> / b" This is to buy a joker from that slot)
+    println!(" reroll / r" use this to reroll shop)
+    println!(" next / n" use to advance to next blind)
+    println!(" quit / q" exit the game its js "break" on rust);
+}
+fn main() {;
+    let seed=parse_seed_from_args();
+    let mut state=GameState::new(seed);
+    let mut history:VecDeque<String>=VecDeque::new();
+
+    println!("Astro started,seed is {seed}.");
+    let stdin=io::stdin();
+    let mut lines=stdin.lock().lines();
     loop {
-        println!(
-            "\n=== ASTRO | Ante {} Blind {} | {:?} ===",
-            state.ante,
-            state.blind_index+1,
-            state.phase
-        );
-        println!(
-            "Score: {}/{} | Hands: {} | Discards: {} | Cash: ${}",
-            state.current_score, state.target_score, state.hands_left, state.discards_left, state.money
-        );
-        println!("Local picks (desynced): {:?}",local_picks);
-        print_cards(&state);
-        if state.phase==Phase::GameOver {
-            println!("Run ended:: {}",state.status_message);
+        print_hud(&state, &history);
+        if matches!(state.phase,Phase::Victory | Phase::GameOver) {
+            println!("Final Score: {} | Ante {}", state.current_score, state.ante);
             break;
         }
-        print!("astro> ");
-        let _=io::stdout().flush();
-        let mut input=String::new();
-        if io::stdin().read_line(&mut input).is_err() {
+        print!("> ");
+        if io::stdout().flush().is_err() {
             break;
         }
-        match parse_command(&input) {
-            ParsedCommand::Quit => break,
-            ParsedCommand::Help => {
-                println!("Select <i...>,play,discard,buy <slot>,reroll,next,quit");
+        let line=match lines.next() {
+            Some(Ok(l))=>l,
+            _ => break,
+        };
+        let parts:Vec<&str>=line.trim().split_whitespace().collect();
+        if parts.is_empty() {
+            continue;
+        }
+        match parts[0].to_lowercase().as_str() {
+            "q"=>break,
+            "quit"=>break,
+            "h"=>print_help(),
+            "help"=>print_help(),
+            "clear"=> {
+                clear_selection((&mut state));
+                state.status_message=String::from("Cleared selection.");
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::ToggleList(list) => {
-                for idx in list {
-                    local_picks.push(idx);
-                    state.apply(PlayerAction::ToggleSelect(idx));
-                }
+            "c" => {
+                clear_selection(&mut state);
+                state.status_message=String::from("Cleared selection.");
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::Play=> {
+            "play"=> {
                 state.apply(PlayerAction::PlaySelected);
-                local_picks.clear();
-                push_log(&mut log, state.status_message.clone());
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::Discard => {
+            "p"=> {
+                state.apply(PlayerAction::PlaySelected);
+                push_history(&mut history,state.status_message.clone());
+            }
+            "d"=> {
                 state.apply(PlayerAction::DiscardSelected);
-                local_picks.clear();
-                push_log(&mut log, state.status_message.clone());
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::Buy(slot)=> {
-                state.apply(PlayerAction::BuyShopJoker(slot));
-                push_log(&mut log,state.status_message.clone());
+            "discard"={
+                state.apply(PlayerAction::DiscardSelected);
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::Reroll => {
+            "r"=> {
+                state.apply(PlayerAction::RerollShop);
+                push_history(&mut history, state.status_message.clone());
+            }
+            "reroll"=> {
+                state.apply(PlayerAction::RerollShop);
+                push_history(&mut history, state.status_message.clone());
+            }
+            "n" => {
                 state.apply(PlayerAction::NextBlind);
-                push_log(&mut log, state.status_message.clone());
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::Next => {
+            "next"=> {
                 state.apply(PlayerAction::NextBlind);
-                push_log(&mut log, state.status_message.clone());
+                push_history(&mut history, state.status_message.clone());
             }
-            ParsedCommand::Invalid(msg) => {
-                if !msg.is_empty() {
-                    println!("Error: {msg}");
+            "b"=> {
+                if let Some(slot) = parts.get(1).and_then(|s| s.parse::<usize>().ok()) {
+                    state.apply(PlayerAction::BuyShopJoker(slot));
+                    push_history(&mut history, state.status_message.clone());
+            }
+            "buy"=> {
+                if let Some(slot) = parts.get(1).and_then(|s| s.parse::<usize>().ok()) {
+                    state.apply(PlayerAction::BuyShopJoker(slot));
+                    push_history(&mut history, state.status_message.clone());
+                } else {
+                    println!("Usage: buy<slot>");
                 }
             }
-        }
-        for entry in &log {
-            println!(" log: {entry}");
-        }
+            _ => {
+                let mut toggled=0_usize;
+                for token in &parts {
+                    if let Ok(idx)=token.parse::<usize>() {
+                        state.apply(PlayerAction::ToggleSelect(idx));
+                        toggled+=1;
+                    } else {
+                        println!("Unknown token: {token}")
+                    }
+                }
+                if toggled >0 {
+                    push_history(&mut history, state.status_message.clone());
+                }
+            }
     }
 }

@@ -4,7 +4,7 @@
 
 # Astro
 
-**[Balatro](https://www.playbalatro.com/), but online: play 1v1 or in parties of up to 8 in Rust**
+**[Balatro](https://www.playbalatro.com/), but in rust: play 1v1 or in parties of up to 8 in Rust**
 
 [![Latest release](https://img.shields.io/github/v/release/he3vn/Astro?include_prereleases&label=version&color=fe5f55)](https://github.com/he3vn/Astro/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/he3vn/Astro/total?color=009dff)](https://github.com/he3vn/Astro/releases)
@@ -19,10 +19,11 @@
 
 
 > [!IMPORTANT]
-> Pls buy Balatro to support the devs — this is just a fan-made port!
+> Pls buy Balatro to support the devs,this is just a fan-made port
 
 > [!NOTE]
-> **AI disclosure:** No generative AI or assisted code was used in the development of this app.
+> **AI disclosure:** No generative AI or assisted code was used in the development of this app aprt from polishing and some rename of variables.
+
 
 <div align="center">
 <a href="assets/astroloader.jpeg"><img src="docs/media/trailer.gif" width="100%"></a>
