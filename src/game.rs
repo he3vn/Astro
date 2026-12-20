@@ -43,22 +43,22 @@ pub struct GameState {
     pub status_message:String,
 }
 
+//Rebult it from gamestate because of bugs i saved it in a notes folder because the changes are very sepcific
 impl GameState {
-    pub fn new(seed: u64) -> Self {
-        let mut deck = Deck::new_standard(seed);
+    pub fn new(seed:u64) -> Self { //Before i said u32 before only so u wonder why i did 64 but this is because the seed is very longer than the limit of 32 
+        let mut deck=Deck::new_standard(seed);
         let hand_size=8;
-        let mut hand = Vec::new();
-        for _ in 0..hand_size {
-            if let Some(card) = deck.draw() {
+        let mut hand=Vec::new();
+        for _ in 0..hand_size{
+            if let Some(card)=deck.draw {
                 hand.push(card);
             }
         }
         let selected=vec![false;hand.len()];
-        let all=catalog();
-        Self {
+        let mut state=Self {
             ante:1,
-            blind_index:0,
-            target_score:300,
+            blind_inex:0,
+            target_score:Self::blind_target(1,0),
             current_score:0,
             hands_left:4,
             discards_left:3,
@@ -70,193 +70,216 @@ impl GameState {
             hand,
             selected,
             jokers: Vec::new(),
-            shop_jokers: vec![Some(all[0].clone()), Some(all[1].clone())],
+            shop_jokers:Vec::new(),
             last_score:None,
-            status_message: String::from("Select ze cards."),
-        }
+            status_message: String::from(" select 1 to or 5 cards to play/discard."),
+        };
+        state.roll_shop();
+        state
     }
-    fn remove_selected_and_refill(&mut self) {
-        let mut indices=Vec::new();
-        for i in 0..self.selected.len() {
-            if self.selected[i] {
-                indices.push(i);
-            }
-        }
-        for &i in indices.iter().rev() {
-            self.hand.rremove(i);
-        }
+    pub fn blind_target(ante:u32,blind_index:u32) -> u32 {
+        let base=match ante {
+            1 => 300,
+            2 => 800,
+            3 => 2000,
+            4 => 5000,
+            _ => 5000 * ante, 
+        };
+        let mult = match blind_index {
+            0 =>1,
+            1=>2,
+            _=>3,
+        };
+        (base*mult)/2
+    }
+    fn refill_hand(&mut self) {
         if self.deck.remaining() < self.hand_size {
             self.deck.reset_and_shuffle();
         }
         while self.hand.len() < self.hand_size {
-            if let Some(c) = self.deck.draw() {
-                self.hand.push(c)
+            if let Some(card) = self.deck.draw() {
+                self.hand.push(card);
             } else {
                 break;
             }
+            
         }
-        self.selected=vec![false;self.hand.len()];
+        self.selected=vec![false; self.hand.len()];
     }
-    pub fn apply(&mut self,action:Playeraction) {
+    fn selected_indices(&self) -> Vec<usize> {
+        let mut out=Vec::new();
+        for i in 0..self.selected.len() {
+            if self.selected[i] {
+                out.push(i);
+            }
+        }
+        out
+    }
+    fn roll_shop(&mut self) {
+        let all=catalog();
+        let mut slots=Vec::new();
+        for i in 0..2 {
+            let idx = (self.ante as usize + self.blind_index as usize + i + self.money as usize)
+                 % all.len(); //Broke it so easier to read my screen split  a lot so i cant see well rn
+            slots.push(Some(all[idx].clone()));
+        }
+        self.shop_jokers=slots;
+    }
+    pub fn apply(&mut self,action:PlayerAction) {
         match action {
+            //Ima add detail to each action the gyu can do and add limits SO NO FIXES ANYMORE IF THIS GOES RIGHT IM TIRED OF PLAYING THE ACTUAL GAME
             PlayerAction::ToggleSelect(idx) => {
-                if idx < self.selected.len() {
-                    self.selected[idx]=!self.selected[idx];
+                if self.phase !=Phase::Playing {
+                    return;
                 }
+                if idx>=self.hand.len() {
+                    self.status_message=String::from("Card IS out of range.");
+                    return;
+                }
+                let currently=self.selected[idx];
+                let mut count=0;
+                for b in &self.selected {
+                    if *b {
+                        count +=1;
+                    }
+                }
+                if !currently && count >=5 {
+                    self.status_message=String::from("NO YOU CAN ONLY SELECT 5 CARDS AT MOST.");
+                    return;
+                }
+                self.selected[idx]=!currently;
             }
             PlayerAction::PlaySelected => {
-                let mut played=Vec::new();
-                for i in 0..self.hand.len() {
-                    if self.selected[i] {
-                        played.push(self.hand[i]);
-                    }
-                }
-                if played.is_empty() {
-                    self.status_message=String::from("Pick at least 1 card.");
+                if self.phase!=Phase::Playing {
                     return;
+                }
+                let indices=self.selected_indices();
+                if indices.is_empty() {
+                    self.status_message=String::from("bro at least select 1 card to play.");
+                    return;
+                }
+                if self.hands_left==0 {
+                    self.phase=Phase::GameOver;
+                    return;
+                }
+                let mut played=Vec::new();
+                for i in &indices {
+                    played.push(self.hand[*i]);
+
                 }
                 let breakdown=score_hand(&played,&self.jokers,self.discards_left);
-                self.current_score+=breakdown.total;
-                self.hands_left=self.hands_left.saturating_sub(1);
-                self.status_message=format! (
-                    "Played {} for {}.",
-                    breakdown.hand_type,breakdown.total
+                self.current_score+=brakdown.total;
+                self.hands_left-=1;
+                self.status_message = format!(
+                    "Played {} for {} ({} x {}).",
+                    breakdown.hand_type, breakdown.total, breakdown.chips, breakdown.mult
                 );
                 self.last_score=Some(breakdown);
-                self.remove_selected_and_refill();
-                if self.current_score>=self.target_score {
-                    self.money+= 4+self.hands_left;
-                    self.phase=Phase::Shop;
-                } else if self.hands_left ==0 {
-                    self.phase=Phase::GameOver;
+                let mut rev=indices.clone();
+                rev.reserve();
+                for i in rev {
+                    self.hand.remove(i);
                 }
-            // now i can finally define the player action actions
+                self.refill_hand();
+                if self.current_score>=self.target_score {
+                    let reward=4 + self.hands_left;
+                    self.money+=reward;
+                    self.roll_shop();
+                    self.phase=Phase::Shop;
+                    self.status_message = format!(
+                        "Blind cleared! Earned ${reward}. Visit the shop or continue."
+                    );
+                } else if self.hands_left==0 {
+                    self.phase=Phase::GameOver;
+                    self.status_message=String::from("Out of hands gng. the Game is over.")
+                }
             }
             PlayerAction::DiscardSelected => {
-                if self.discards_left==0 {
+                if self.phase!=Phase::Playing {
                     return;
                 }
-                self.discards_left -=1;
-                self.remove_selected_and_refil();
+                let indices=self.selected_indices();
+                if indices.is_empty() {
+                    self.status_message=String::from("bro at least select 1 CARD to discard.");
+                    return;
+                }
+                if self.discards_left==0 {
+                    self.status_message=String::from("No discards legt.");
+                    return;
+                }
+                let mut rev=indices.clone();
+                rev.reverse();
+                for i in rev{
+                    self.hand.remove(i);
+                }
+                self.discards_left-=1;
+                self.refill_hand();
+                self.status_message=format!("dIscarded {} card(s)." indices.len());
             }
-            PlayerAction::BuyShopJoker(slot)=> {
-                if slot<self.shop_jokers.len() {
-                    if let Some(j)=self.shop_jokers[slot].clone() {
-                        if self.money>=j.cost {
-                            self.money-=j.cost;
-                            self.jokers.push(j);
-                            self.shop_jokers[slot]=None;
-                        }
+            PlayerAction::BuyShopJoker(slot) => {
+                if self.phase!=Phase::Shop {
+                    return;
+                }
+                if slot>=self.shop_jokers.len() {
+                    return;
+                }
+                if self.jokers.len()>=self.max_jokers {
+                    self.status_message=String::from("Joker slots full.");
+                    return;
+                }
+                if let Some(joker)=self.shop_jokers[slot].clone() {
+                    if self.money<joker.cost{
+                        self.status_message=String::from("Not enough money.");
+                        return;
                     }
+                    self.money -= joker.cost;
+                    self.jokers.push(joker.clone());
+                    self.shop_jokers[slot]=None;
+                    self.status_message=format!("Bought {}.",joker.name);
                 }
             }
-            PlayerAction::RerollShop => {
-                let all=catalog();
-                self.shop_jokers=vec![Some(all[2].clone()),Some(all[3].clone())];
+            PlayerAction::RerollShop=>{
+                if self.phase!=Phase::Shop {
+                    return;
+                }
+                if self.money<2{
+                    self.status_message=String::from("Need 2 bucks to reroll.");
+                    return;
+                }
+                self.money-=2;
+                self.roll_shop();
+                self.status_message=String::from("Rerolled shop.");
             }
-            PlayerAction::NextBind=> {
+            PlayerAction::NextBlind=>{
+                if self.phase!=Phase::Shop {
+                    return;
+                }
                 self.blind_index+=1;
                 if self.blind_index>=3 {
                     self.blind_index=0;
                     self.ante+=1;
                 }
-                self.target_score=300 * self.ante;
+                if self.ante>3 {
+                    self.phase=Phase::Victory;
+                    self.status_message=String::from("You beat the final ante 3, Run complete."); //I will fix this to add infinite antes but for a mvp terminal this is good
+                    return;
+                }
+                self.target_score=Self::blind_target(self.ante,self.blind_index);
                 self.current_score=0;
                 self.hands_left=4;
                 self.discards_left=3;
+                self.last_score=None;
                 self.deck.reset_and_shuffle();
                 self.hand.clear();
-                self.remove_selected_and_refill();
+                self.refill_hand();
                 self.phase=Phase::Playing;
+                self.status_message = format!(
+                    "Starting Ante {} Blind {} (Target: {}).",
+                    self.ante,
+                    self.blind_index +1,
+                    self.target_score
+                );
             }
-        }
-    }
-    fn toggle_card(&mut self,idx:usize) {
-        if idx < self.hand.len() {
-            self.selected_indices.push(idx);
-        }
-    }
-    fn play_hand(&mut self) {
-        if self.selected_indices.is_empty() {
-            self.status=String::from("Nothing selected");
-            return;
-        }
-        let mut played=Vec::new();
-        for &i in &self.selected_indices {
-            if i <self.hand.len() {
-                played.push(self.hand[i]);
-            }
-        }
-        let breakdown=score_hand(&played,&self.jokers,self.discards_left);
-        self.score+=breakdown.total;
-        self.hands_left-=1;
-        self.last_score=Some(breakdown.clone());
-
-        let mut sorted=self.selected_indices.clone();
-        sorted.sort();
-        for i in(0..sorted.len()).rev() {
-            let idx=sorted[i];
-            if idx < self.hand.len() {
-                self.hand.remove(idx);
-            }
-        }
-        self.selected_indices.clear();
-
-        while self.hand.len() <8 {
-            if let Some(c)=self.deck.draw() {
-                self.hand.push(c);
-            } else {
-                self.deck.reset_and_shuffle();
-            }
-        }
-        if self.score>=self.target {
-            self.money +=4;
-            self.phase=Phase::Shop;
-            self.status=format!("Cleared {}! Shop open.",breakdown.hand_type);
-        } else if self.hands_left ==0 {
-            self.phase= Phase::GameOver;
-            self.status=String::from("Game over");
-        }
-    }
-    fn buy_slot(&mut self, slot: usize) {
-        if slot >= self.shop_jokers.len() {
-            return;
-        }
-        let cost=self.shop_jokers[slot].cost;
-        if self.money<cost {
-            self.status=String::from("Too broke");
-            return;
-        }
-        self.money-=cost;
-        let bought=self.shop_jokers.remove(slot);
-        self.jokers.push(bought);
-    }
-    //Little bug/problem rn it never increments the antes or check if u win and doesnt reset the last score imas search in the rust book how to do that rq
-    fn next_blind(&mut self) {
-        self.blind +=1;
-        self.score=0;
-        self.hands_left=4;
-        self.discards_left=4;
-        self.target+=500;
-        self.deck.reset_and_shuffle();
-        self.hand.clear();
-        while self.hand.len() <8 {
-            if let Some(c) =self.deck.draw() {
-                self.hand.push(c);
-            }
-        }
-        self.phase=Phase::Playing;
-    }
-    pub fn apply(&mut self,action: PlayerAction) {
-        match action {
-            PlayerAction::Select(i) => self.toggle_card(i),
-            PlayerAction::Play => self.play_hand(),
-            PlayerAction::Discard => {
-                self.selected_indices.clear();
-                self.discards_left=self.discards_left.saturating_sub(1);
-            }
-            PlayerAction::Buy(slot) => self.buy_slot(slot),
-            PlayerAction::Next => self.next_blind(),
         }
     }
 }
