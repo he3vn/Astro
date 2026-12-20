@@ -107,9 +107,67 @@ impl GameState {
             PlayerAction::PlaySelected => {
                 let mut played=Vec::new();
                 for i in 0..self.hand.len() {
-                    if self.selected[i]
-                    played.push(self.hand[i]);
+                    if self.selected[i] {
+                        played.push(self.hand[i]);
+                    }
                 }
+                if played.is_empty() {
+                    self.status_message=String::from("Pick at least 1 card.");
+                    return;
+                }
+                let breakdown=score_hand(&played,&self.jokers,self.discards_left);
+                self.current_score+=breakdown.total;
+                self.hands_left=self.hands_left.saturating_sub(1);
+                self.status_message=format! (
+                    "Played {} for {}.",
+                    breakdown.hand_type,breakdown.total
+                );
+                self.last_score=Some(breakdown);
+                self.remove_selected_and_refill();
+                if self.current_score>=self.target_score {
+                    self.money+= 4+self.hands_left;
+                    self.phase=Phase::Shop;
+                } else if self.hands_left ==0 {
+                    self.phase=Phase::GameOver;
+                }
+            // now i can finally define the player action actions
+            }
+            PlayerAction::DiscardSelected => {
+                if self.discards_left==0 {
+                    return;
+                }
+                self.discards_left -=1;
+                self.remove_selected_and_refil();
+            }
+            PlayerAction::BuyShopJoker(slot)=> {
+                if slot<self.shop_jokers.len() {
+                    if let Some(j)=self.shop_jokers[slot].clone() {
+                        if self.money>=j.cost {
+                            self.money-=j.cost;
+                            self.jokers.push(j);
+                            self.shop_jokers[slot]=None;
+                        }
+                    }
+                }
+            }
+            PlayerAction::RerollShop => {
+                let all=catalog();
+                self.shop_jokers=vec![Some(all[2].clone()),Some(all[3].clone())];
+            }
+            PlayerAction::NextBind=> {
+                self.blind_index+=1;
+                if self.blind_index>=3 {
+                    self.blind_index=0;
+                    self.ante+=1;
+                }
+                self.target_score=300 * self.ante;
+                self.current_score=0;
+                self.hands_left=4;
+                self.discards_left=3;
+                self.deck.reset_and_shuffle();
+                self.hand.clear();
+                self.remove_selected_and_refill();
+                self.phase=Phase::Playing;
             }
         }
     }
