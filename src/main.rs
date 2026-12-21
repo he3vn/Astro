@@ -32,16 +32,16 @@ fn clear_selection(state: &mut GameState) {
 }
 
 fn print_jokers(state: &GameState) {
-    print!("Jokers ({}/{}): ", state.jokers.len(), state.max_jokers);
+    print!("\x1b[1;33mJokers ({}/{}):\x1b[0m ", state.jokers.len(), state.max_jokers);
     if state.jokers.is_empty() {
-        println!("none");
+        println!("\x1b[90mnone\x1b[0m");
         return;
     }
     for (i, j) in state.jokers.iter().enumerate() {
         if i > 0 {
-            print!(", ");
+            print!("  ");
         }
-        print!("{} (${})", j.name, j.cost);
+        print!("\x1b[1;35m[{i}] {}\x1b[0m \x1b[90m(${})\x1b[0m", j.name, j.sell_value());
     }
     println!();
 }
@@ -49,21 +49,90 @@ fn print_jokers(state: &GameState) {
 fn print_last_score(state: &GameState) {
     if let Some(ref b) = state.last_score {
         println!(
-            "Last Hand: {} | {} chips x {} mult = {}",
+            "Last Hand: \x1b[1m{}\x1b[0m | \x1b[1;34m{} chips\x1b[0m x \x1b[1;31m{} mult\x1b[0m = \x1b[1;33m{}\x1b[0m",
             b.hand_type, b.chips, b.mult, b.total
         );
     }
 }
 
+fn format_rank(rank: u8) -> &'static str {
+    match rank {
+        14 => "A",
+        13 => "K",
+        12 => "Q",
+        11 => "J",
+        10 => "10",
+        9 => "9",
+        8 => "8",
+        7 => "7",
+        6 => "6",
+        5 => "5",
+        4 => "4",
+        3 => "3",
+        2 => "2",
+        _ => "?",
+    }
+}
+
+fn format_suit(suit: crate::cards::Suit) -> (&'static str, &'static str) {
+    match suit {
+        crate::cards::Suit::Spades => ("♠", "\x1b[97m"),
+        crate::cards::Suit::Hearts => ("♥", "\x1b[91m"),
+        crate::cards::Suit::Diamonds => ("♦", "\x1b[91m"),
+        crate::cards::Suit::Clubs => ("♣", "\x1b[96m"),
+    }
+}
+
 fn print_hand(state: &GameState) {
-    println!("Hand (toggle indices with numbers, e.g. `0 2 4`):");
-    for (i, card) in state.hand.iter().enumerate() {
-        let mark = if state.selected.get(i).copied().unwrap_or(false) {
-            "*"
+    if state.hand.is_empty() {
+        println!("Hand is empty.");
+        return;
+    }
+
+    let n = state.hand.len();
+    let mut rows = vec![String::new(); 6];
+
+    for i in 0..n {
+        let card = state.hand[i];
+        let sel = state.selected.get(i).copied().unwrap_or(false);
+        let r = format_rank(card.rank);
+        let (s, suit_color) = format_suit(card.suit);
+        let border = if sel { "\x1b[1;33m" } else { "\x1b[90m" };
+        let reset = "\x1b[0m";
+
+        let top = format!("{border}┌─────┐{reset} ");
+        let mid1 = if r.len() == 2 {
+            format!("{border}│{suit_color}{r}{s}  {border}│{reset} ")
         } else {
-            " "
+            format!("{border}│{suit_color}{r}{s}   {border}│{reset} ")
         };
-        println!("  [{i}] {mark} {card}");
+        let mid2 = format!("{border}│  {suit_color}{s}  {border}│{reset} ");
+        let mid3 = if r.len() == 2 {
+            format!("{border}│  {suit_color}{r}{s}{border}│{reset} ")
+        } else {
+            format!("{border}│   {suit_color}{r}{s}{border}│{reset} ")
+        };
+        let bot = format!("{border}└─────┘{reset} ");
+
+        if sel {
+            rows[0].push_str(&top);
+            rows[1].push_str(&mid1);
+            rows[2].push_str(&mid2);
+            rows[3].push_str(&mid3);
+            rows[4].push_str(&bot);
+            rows[5].push_str(&format!(" \x1b[1;33m[{i}]*\x1b[0m  "));
+        } else {
+            rows[0].push_str("        ");
+            rows[1].push_str(&top);
+            rows[2].push_str(&mid1);
+            rows[3].push_str(&mid2);
+            rows[4].push_str(&bot);
+            rows[5].push_str(&format!("  \x1b[90m[{i}]\x1b[0m   "));
+        }
+    }
+
+    for row in &rows {
+        println!("{row}");
     }
 }
 
@@ -85,17 +154,16 @@ fn push_history(history: &mut VecDeque<String>, line: String) {
 }
 
 fn print_hud(state: &GameState, history: &VecDeque<String>) {
-    println!("\n============================================================");
+    println!("\n\x1b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\x1b[0m");
     println!(
-        "Phase: {:?} | Ante {} Blind {} | Score: {}/{}",
-        state.phase,
+        "\x1b[1;36mAnte {}\x1b[0m - \x1b[1m{}\x1b[0m  |  Score: \x1b[1;33m{}\x1b[0m / \x1b[1;37m{}\x1b[0m",
         state.ante,
-        state.blind_index + 1,
+        state.blind_name(),
         state.current_score,
         state.target_score
     );
     println!(
-        "Hands: {} | Discards: {} | Cash: ${} | Deck remaining: {}",
+        "\x1b[1;34mHands: {}\x1b[0m  |  \x1b[1;31mDiscards: {}\x1b[0m  |  \x1b[1;33mCash: ${}\x1b[0m  |  \x1b[90mDeck: {}\x1b[0m",
         state.hands_left,
         state.discards_left,
         state.money,
@@ -103,16 +171,22 @@ fn print_hud(state: &GameState, history: &VecDeque<String>) {
     );
     print_jokers(state);
     print_last_score(state);
-    println!("------------------------------------------------------------");
+    println!("\x1b[90m────────────────────────────────────────────────────────────\x1b[0m");
 
     match state.phase {
         Phase::Playing => {
             print_hand(state);
-            println!("Commands: <idx...> | clear | play | discard | help | quit");
+            if let Some(preview) = state.selected_preview() {
+                println!(
+                    "  \x1b[1;32m▶ {}\x1b[0m  [ \x1b[1;34m{} Chips\x1b[0m x \x1b[1;31m{} Mult\x1b[0m = \x1b[1;33m{}\x1b[0m ]",
+                    preview.hand_type, preview.chips, preview.mult, preview.total
+                );
+            }
+            println!("\x1b[90mCommands: <idx...> | p [idx...] | d [idx...] | sort | clear | sell <slot> | help | quit\x1b[0m");
         }
         Phase::Shop => {
             print_shop(state);
-            println!("Commands: buy <slot> | reroll | next | help | quit");
+            println!("Commands: buy <slot> | sell <slot> | reroll | next | help | quit");
         }
         Phase::Victory | Phase::GameOver => {
             println!("Result: {}", state.status_message);
@@ -126,29 +200,33 @@ fn print_hud(state: &GameState, history: &VecDeque<String>) {
         }
     }
 }
+
 //FINALLY THE REAL HELP MENU OMG SO MUCH TRIAL AD ERRORS
 fn print_help() {
-    println!("Commands: Sorry this is a little long");
-    println!(" 0.7 (one or more) Use the keybinds to select card");
-    println!(" clear Deselect the cards u selected");
-    println!(" play /p Play cards u selected");
-    println!(" discard / d Discard the cards u selected");
-    println!(" buy <slot> / b This is to buy a joker from that slot");
-    println!(" reroll / r use this to reroll shop");
-    println!(" next / n use to advance to next blind");
-    println!(" quit / q exit the game its js \"break\" on rust");
+    println!("Commands:");
+    println!("  0..7 (one or more)  It selct 1 card with the index");
+    println!("  clear / c  Deselect all the cards");
+    println!("  play [idx...] / p   PLAY your current cards (or pass indices directly)");
+    println!("  discard [idx...] / d Discard selected cards (or pass indices directly)");
+    println!("  sort / s            Sort hand by rank");
+    println!("  buy <slot> / b      Buy a joker from that slot");
+    println!("  sell <slot>         Sell one of your jokers");
+    println!("  reroll / r          Reroll shop ($2)");
+    println!("  next / n            Advance to next blind");
+    println!("  quit / q            Exit the game");
 }
-fn main() {
-    let seed=parse_seed_from_args();
-    let mut state=GameState::new(seed);
-    let mut history:VecDeque<String>=VecDeque::new();
 
-    println!("Astro started,seed is {seed}.");
-    let stdin=io::stdin();
-    let mut lines=stdin.lock().lines();
+fn main() {
+    let seed = parse_seed_from_args();
+    let mut state = GameState::new(seed);
+    let mut history: VecDeque<String> = VecDeque::new();
+
+    println!("Astro started, seed is {seed}.");
+    let stdin = io::stdin();
+    let mut lines = stdin.lock().lines();
     loop {
         print_hud(&state, &history);
-        if matches!(state.phase,Phase::Victory | Phase::GameOver) {
+        if matches!(state.phase, Phase::Victory | Phase::GameOver) {
             println!("Final Score: {} | Ante {}", state.current_score, state.ante);
             break;
         }
@@ -156,89 +234,81 @@ fn main() {
         if io::stdout().flush().is_err() {
             break;
         }
-        let line=match lines.next() {
-            Some(Ok(l))=>l,
+        let line = match lines.next() {
+            Some(Ok(l)) => l,
             _ => break,
         };
-        let parts:Vec<&str>=line.trim().split_whitespace().collect();
+        let parts: Vec<&str> = line.trim().split_whitespace().collect();
         if parts.is_empty() {
             continue;
         }
         match parts[0].to_lowercase().as_str() {
-            "q"=>break,
-            "quit"=>break,
-            "h"=>print_help(),
-            "help"=>print_help(),
-            "clear"=> {
+            "q" | "quit" => break,
+            "h" | "help" => print_help(),
+            "clear" | "c" => {
                 clear_selection(&mut state);
-                state.status_message=String::from("Cleared selection.");
+                state.status_message = String::from("Cleared selection.");
                 push_history(&mut history, state.status_message.clone());
             }
-            "c" => {
-                clear_selection(&mut state);
-                state.status_message=String::from("Cleared selection.");
-                push_history(&mut history, state.status_message.clone());
-            }
-            "play"=> {
+            "play" | "p" => {
+                if parts.len() > 1 {
+                    clear_selection(&mut state);
+                    for token in &parts[1..] {
+                        if let Ok(idx) = token.parse::<usize>() {
+                            state.apply(PlayerAction::ToggleSelect(idx));
+                        }
+                    }
+                }
                 state.apply(PlayerAction::PlaySelected);
                 push_history(&mut history, state.status_message.clone());
             }
-            "p"=> {
-                state.apply(PlayerAction::PlaySelected);
-                push_history(&mut history,state.status_message.clone());
-            }
-            "d"=> {
+            "discard" | "d" => {
+                if parts.len() > 1 {
+                    clear_selection(&mut state);
+                    for token in &parts[1..] {
+                        if let Ok(idx) = token.parse::<usize>() {
+                            state.apply(PlayerAction::ToggleSelect(idx));
+                        }
+                    }
+                }
                 state.apply(PlayerAction::DiscardSelected);
                 push_history(&mut history, state.status_message.clone());
             }
-            "discard"=> {
-                state.apply(PlayerAction::DiscardSelected);
+            "sort" | "s" => {
+                state.apply(PlayerAction::SortHand);
                 push_history(&mut history, state.status_message.clone());
             }
-            "r"=> {
-                state.apply(PlayerAction::RerollShop);
-                push_history(&mut history, state.status_message.clone());
-            }
-            "reroll"=> {
-                state.apply(PlayerAction::RerollShop);
-                push_history(&mut history, state.status_message.clone());
-            }
-            "n" => {
-                state.apply(PlayerAction::NextBlind);
-                push_history(&mut history, state.status_message.clone());
-            }
-            "next"=> {
-                state.apply(PlayerAction::NextBlind);
-                push_history(&mut history, state.status_message.clone());
-            }
-            "b"=> {
+            "sell" => {
                 if let Some(slot) = parts.get(1).and_then(|s| s.parse::<usize>().ok()) {
-                    state.apply(PlayerAction::BuyShopJoker(slot));
+                    state.apply(PlayerAction::SellJoker(slot));
                     push_history(&mut history, state.status_message.clone());
                 } else {
-                    println!("Usage: buy<slot>");
+                    println!("Usage: sell <slot>");
                 }
             }
-            "buy"=> {
+            "reroll" | "r" => {
+                state.apply(PlayerAction::RerollShop);
+                push_history(&mut history, state.status_message.clone());
+            }
+            "next" | "n" => {
+                state.apply(PlayerAction::NextBlind);
+                push_history(&mut history, state.status_message.clone());
+            }
+            "buy" | "b" => {
                 if let Some(slot) = parts.get(1).and_then(|s| s.parse::<usize>().ok()) {
                     state.apply(PlayerAction::BuyShopJoker(slot));
                     push_history(&mut history, state.status_message.clone());
                 } else {
-                    println!("Usage: buy<slot>");
+                    println!("Usage: buy <slot>");
                 }
             }
             _ => {
-                let mut toggled=0_usize;
                 for token in &parts {
-                    if let Ok(idx)=token.parse::<usize>() {
+                    if let Ok(idx) = token.parse::<usize>() {
                         state.apply(PlayerAction::ToggleSelect(idx));
-                        toggled+=1;
                     } else {
                         println!("Unknown token: {token}");
                     }
-                }
-                if toggled >0 {
-                    push_history(&mut history, state.status_message.clone());
                 }
             }
         }

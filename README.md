@@ -22,7 +22,7 @@
 > Pls buy Balatro to support the devs,this is just a fan-made port
 
 > [!NOTE]
-> **AI disclosure:** No generative AI or assisted code was used in the development of this app aprt from polishing and some rename of variables.
+> **AI disclosure:** No generative AI or assisted code was used in the development of this app aprt from polishing and the terminal ui/Fixing bugs/Renaming help and varialbes
 
 
 <div align="center">
@@ -32,14 +32,26 @@
 <img src="docs/media/forge.jpg" width="32%" alt="Drawing a joker in the Forge"> <img src="docs/media/workshop.jpg" width="32%" alt="The mod Workshop"> <img src="docs/media/casino.jpg" width="32%" alt="The Casino">
 </div>
 
+## Install
+
+### macOS & Linux (One-line installer)
+Run this in your terminal (no Rust required) — it installs `astro` and starts the game:
+```sh
+curl -fsSL https://raw.githubusercontent.com/he3vn/Astro/main/install.sh | sh
+```
+After installing, just type `astro` in your terminal anytime to play.
+
+### Windows
+Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it (or type `astro` in your terminal if added to PATH).
+
 ## Roadmap
 
 ### Phase 1: Core Engine (Rust + Macroquad)
 - [X] Set up Macroquad project structure, windowing, and asset loader
-- [ ] Implement card, deck, hand, and poker hand evaluation logic
-- [ ] Build the blind progression loop (Small / Big / Boss Blinds, Antes, scoring)
-- [ ] Add Shop, economy (money, interest), Tarots, Planets, and core Jokers
-- [ ] Make it teraminal based then build Ui
+- [X] Implement card, deck, hand, and poker hand evaluation logic
+- [X] Build the blind progression loop (Small / Big / Boss Blinds, Antes, scoring)
+- [X] Add Shop, economy (money, interest), Tarots, Planets, and core Jokers
+- [X] Make it teraminal based then build Ui
 - [ ] Build UI layout (cards, buttons, menus, HUD, Tally Joker readouts)
 
 ### Phase 2: Online Multiplayer
@@ -63,17 +75,17 @@
 - [ ] Set up GitHub Actions builds for Windows, macOS, and Linux
 - [ ] Write installer/launcher, auto-updater, and crash reporting
 
-## Features (To be added)
-
-- Online multiplayer: 1v1 and parties up to 8, casual or ranked, with friends or random players, cross-platform across Windows, macOS, and Linux.
-- 4 new stakes after Gold Stake (for the masochists out there /s)
-- Custom runs with lots of customizable settings/rules, plus daily runs, random runs, and a dedicated speedrun mode!
-- Mods and like collab cards
--Official workshop mods integration maybe
-- The Casino: quests, cosmetics, minigames, and more!
-- Lots of QoL changes  from me
-
-See the [changelog](CHANGELOG.md) for a more detailed breakdown of all the changes and features made by Astro.
+## How to play
+Instructions are in the game but if you need
+clear =clear all the cards
+play=plays ur cards u js do p and the indices or like position of each card for example p 1 2 3 plays the second first 3 cards
+discard=discard ur cards u selected by their indices again
+sort=sorts it by rank
+buy= you can buy a joker ima add tarot later and use <slot>
+sell= you can sell a joker with <slot>
+rerol=rerolls the shop
+next=advances to next blind
+quit=exists the game
 
 ## Install
 
