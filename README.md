@@ -77,41 +77,15 @@ Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com
 
 ## How to play
 Instructions are in the game but if you need
-clear =clear all the cards
-play=plays ur cards u js do p and the indices or like position of each card for example p 1 2 3 plays the second first 3 cards
+clear =clear all the cards,
+play=plays ur cards u js do p and the indices or like position of each card for example p 1 2 3 plays the second first 3 cards,
 discard=discard ur cards u selected by their indices again
-sort=sorts it by rank
-buy= you can buy a joker ima add tarot later and use <slot>
-sell= you can sell a joker with <slot>
-rerol=rerolls the shop
-next=advances to next blind
+sort=sorts it by rank,
+buy= you can buy a joker ima add tarot later and use <slot>,
+sell= you can sell a joker with <slot>,
+rerol=rerolls the shop,
+next=advances to next blind,
 quit=exists the game
 
-## Install
-
-Get the file for your device from the [latest release](https://github.com/he3vn/Astro/releases/latest):
-
-| Device | File | You need |
-|---|---|---|
-| Windows | `AstroLauncher-2.1-windows-x64.zip` | Balatro on Steam |
-| macOS | `AstroLauncher-2.1-macos.zip` | Balatro on Steam |
-| Linux | `AstroLauncher-2.1-linux-x86_64.tar.gz` | Balatro on Steam |
-
-<div align="center">
-<img src="docs/screenshots/launcher.png" width="75%" alt="The launcher on PC">
-</div>
-
-<details open>
-<summary><b>Windows</b></summary>
-
-Unzip it anywhere and open `Astro.exe`. Windows will probably warn you about an unknown publisher — click **More info**, then **Run anyway**.
-
-</details>
-
-<details>
-<summary><b>macOS</b></summary>
-
-Unzip and put `Astro` in Applications. The app isn't signed by Apple, so the first time you have to right-click it, **Open**, then **Open** again. If macOS says it's damaged, run this in Terminal:
-
-```bash
-xattr -cr "/Applications/Astro.app"
+##Thanks
+Thanks for original creator of Balatro for concept and making
