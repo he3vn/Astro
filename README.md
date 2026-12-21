@@ -22,14 +22,14 @@
 > Pls buy Balatro to support the devs,this is just a fan-made port
 
 > [!NOTE]
-> **AI disclosure:** No generative AI or assisted code was used in the development of this app aprt from polishing and the terminal ui/Fixing bugs/Renaming help and varialbes
-
+> **AI disclosure:** AI was used for polishing, the terminal UI, bug fixes, web support (WASM + xterm.js), and setting up GitHub Pages/Releases.
 
 <div align="center">
 <a href="assets/astroloader.jpeg"><img src="docs/media/trailer.gif" width="100%"></a>
 
-<img src="web/titlescreen.mp4" width="32%" alt="Title screen"> <img src="assets/images/SCR-20261221-blku.png" width="32%" alt="A PvP blind online"> <img src="assets/images/SCR-20261221-bnyo.png" width="32%" alt="Battle Royale">
-<img src="assets/images/SCR-20261221-bopi.png" width="32%" alt="Drawing a joker in the Forge">
+| | | |
+| :---: | :---: | :---: |
+| <img src="assets/images/SCR-20261221-blku.png" width="100%" alt="Screenshot 1"> | <img src="assets/images/SCR-20261221-bnyo.png" width="100%" alt="Screenshot 2"> | <img src="assets/images/SCR-20261221-bopi.png" width="100%" alt="Screenshot 3"> |
 </div>
 
 ## Install
@@ -87,5 +87,6 @@ rerol=rerolls the shop,
 next=advances to next blind,
 quit=exists the game
 
-##Thanks
+
+
 Thanks for original creator of Balatro for concept and making
