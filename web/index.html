@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 17, 23, 0.55);
+      z-index: -1;
+    }
+    .headline {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+    }
+    .footer-link {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: #c9d1d9;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    .footer-link a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+    .footer-link a:hover {
+      text-decoration: underline;
+    }
+    .shell {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      max-width: 100%;
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: #8b949e;
+      font-size: 13px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .red { background: #ff5f56; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #27c93f; }
+    #terminal { width: 780px; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <video class="bg-video" autoplay loop muted playsinline>
+    <source src="./titlescreen.mp4" type="video/mp4" />
+  </video>
+  <div class="bg-overlay"></div>
+
+  <div class="headline">Balatro for rust(not done yet)</div>
+
+  <div class="shell">
+    <div class="titlebar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span style="margin-left: 6px;">Astro</span>
+    </div>
+    <div id="terminal"></div>
+  </div>
+
+  <div class="footer-link">
+    Check out source code: <a href="https://github.com/he3vn/Astro" target="_blank" rel="noopener noreferrer">github.com/he3vn/Astro</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
+  <script type="module">
+    import init, { WebGame } from './pkg/astro.js';
+
+    const term = new Terminal({
+      cursorBlink: true,
+      fontSize: 15,
+      rows: 26,
+      cols: 78,
+      convertEol: true,
+      theme: {
+        background: '#161b22',
+        foreground: '#e6edf3',
+        cursor: '#f0b400',
+      },
+    });
+    term.open(document.getElementById('terminal'));
+    term.focus();
+
+    const bgVideo = document.querySelector('.bg-video');
+    if (bgVideo) {
+      bgVideo.playbackRate = 1.5;
+    }
+
+    await init();
+    const game = new WebGame(2026);
+    term.write(game.render());
+    term.write('\r\n> ');
+
+    let line = '';
+    term.onData((data) => {
+      if (data === '\r') {
+        term.write('\r\n');
+        const out = game.step(line);
+        line = '';
+        term.write(out);
+        if (!game.is_over()) {
+          term.write('\r\n> ');
+        }
+      } else if (data === '\x7f') {
+        if (line.length > 0) {
+          line = line.slice(0, -1);
+          term.write('\b \b');
+        }
+      } else if (data >= ' ') {
+        line += data;
+        term.write(data);
+      }
+    });
+  </script>
+</body>
+</html>
