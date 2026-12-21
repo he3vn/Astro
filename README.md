@@ -29,8 +29,7 @@
 <a href="assets/astroloader.jpeg"><img src="docs/media/trailer.gif" width="100%"></a>
 
 <img src="web/titlescreen.mp4" width="32%" alt="Title screen"> <img src="assets/images/SCR-20261221-blku.png" width="32%" alt="A PvP blind online"> <img src="assets/images/SCR-20261221-bnyo.png" width="32%" alt="Battle Royale">
-<img src="assets/images/SCR-20261221-bopi.png" width="32%" alt="Drawing a joker in the Forge"> <img src="docs/media/workshop.jpg" width="32%" alt="The mod Workshop"> <img src="docs/media/casino.jpg" width="32%" alt="The Casino">
-</div>
+<img src="assets/images/SCR-20261221-bopi.png" width="32%" alt="Drawing a joker in the Forge">
 
 ## Install
 
