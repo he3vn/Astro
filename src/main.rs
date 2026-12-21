@@ -1,7 +1,6 @@
-mod cards;
-mod game;
-mod jokers;
-mod scoring;
+#![allow(dead_code)]
+
+use astro::{cards, game, jokers, scoring};
 mod ui;
 
 use macroquad::prelude::Conf;
@@ -10,6 +9,7 @@ fn window_conf() -> Conf {
     Conf {
         window_title: "Astro".to_owned(),
         fullscreen: true,
+        high_dpi: true,
         ..Default::default()
     }
 }

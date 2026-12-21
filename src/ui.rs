@@ -1,9 +1,13 @@
-//Yh so im going to make thebalatro ui all assets in here good luck soldier
+use std::iter::Filter;
+
+use macroquad::audio::{load_sound, play_sound, PlaySoundParams};
 use macroquad::prelude::*;
 
 fn draw_button(
     normal: &Texture2D,
     pressed: &Texture2D,
+    font: &Font,
+    label: &str,
     x: f32,
     y: f32,
     scale: f32,
@@ -14,20 +18,66 @@ fn draw_button(
     let hovered = mx >= x && mx <= x + w && my >= y && my <= y + h;
     let down = hovered && is_mouse_button_down(MouseButton::Left);
     let tex = if down { pressed } else { normal };
+
+    let hover_scale = if hovered && !down { 1.05 } else { 1.0 };
+    let dw = w * hover_scale;
+    let dh = h * hover_scale;
+    let dx = x - (dw - w) * 0.5;
+    let dy = y - (dh - h) * 0.5;
+
     draw_texture_ex(
         tex,
-        x,
-        y,
+        dx,
+        dy,
         WHITE,
         DrawTextureParams {
-            dest_size: Some(vec2(w, h)),
+            dest_size: Some(vec2(dw, dh)),
             ..Default::default()
         },
     );
+
+    if hovered && !down {
+        draw_rectangle(dx, dy, dw, dh, Color::from_rgba(255, 255, 255, 35));
+    }
+
+    let mut font_size = (dh * 0.34).round() as u16;
+    let mut dims = measure_text(label, Some(font), font_size, 1.0);
+    while dims.width > dw * 0.58 && font_size > 10 {
+        font_size -= 1;
+        dims = measure_text(label, Some(font), font_size, 1.0);
+    }
+    let press_offset = if down { 3.0 * scale } else { 0.0 };
+    let tx = dx + (dw - dims.width) * 0.5;
+    let ty = dy + (dh + dims.offset_y) * 0.5 + press_offset;
+    draw_text_ex(
+        label,
+        tx,
+        ty,
+        TextParams {
+            font: Some(font),
+            font_size,
+            color: WHITE,
+            ..Default::default()
+        },
+    );
+
+    hovered && is_mouse_button_released(MouseButton::Left)
+}
+
+fn clicked_rect(x: f32, y: f32, w: f32, h: f32) -> bool {
+    let (mx, my) = mouse_position();
+    let hovered = mx >= x && mx <= x + w && my >= y && my <= y + h;
+    if hovered {
+        draw_rectangle(x, y, w, h, Color::from_rgba(200, 200, 200, 45));
+    }
     hovered && is_mouse_button_released(MouseButton::Left)
 }
 
 pub async fn run() {
+    let click_sfx = load_sound("assets/sounds/button.ogg").await.unwrap();
+    let music = load_sound("assets/sounds/music1.ogg").await.unwrap();
+    let mut music_started = false;
+    let font = load_ttf_font("assets/fonts/m6x11plus.ttf").await.unwrap();
     let astrologo: Texture2D = load_texture("assets/textures/2x/astro.png").await.unwrap();
     let ace_spades: Texture2D =
         load_texture("balatro-r/All Balatro cards/Standard cards/Ace/Ace_of_Spades.png")
@@ -64,6 +114,10 @@ pub async fn run() {
         tex.set_filter(FilterMode::Nearest);
     }
 
+    let options2: Texture2D = load_texture("assets/textures/2x/options.png").await.unwrap();
+    options2.set_filter(FilterMode::Nearest);
+    let mut show_options = false;
+
     let cols = 10;
     let total_frames = 100;
     let frame_w = 384.0;
@@ -74,6 +128,16 @@ pub async fn run() {
     let mut dir: i32 = 1;
 
     loop {
+        if !music_started {
+            play_sound(
+                &music,
+                PlaySoundParams {
+                    looped: true,
+                    volume: 0.6,
+                },
+            );
+            music_started = true;
+        }
         timer += get_frame_time();
         if timer >= frame_delay {
             timer -= frame_delay;
@@ -168,18 +232,51 @@ pub async fn run() {
         let mut bx = (sw - total_btns_w) * 0.5;
         let by = bar_y + (bar_h - play_btn.height() * btn_scale) * 0.5;
 
-        let _play_clicked = draw_button(&play_btn, &play_btn_p, bx, by, btn_scale);
+        if draw_button(&play_btn, &play_btn_p, &font, "PLAY", bx, by, btn_scale) {
+            play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+        }
         bx += play_btn.width() * btn_scale + gap;
 
-        let _opts_clicked = draw_button(&opts_btn, &opts_btn_p, bx, by, btn_scale);
+        if draw_button(&opts_btn, &opts_btn_p, &font, "OPTIONS", bx, by, btn_scale) {
+            play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+            show_options = !show_options;
+        }
         bx += opts_btn.width() * btn_scale + gap;
 
-        if draw_button(&exit_btn, &exit_btn_p, bx, by, btn_scale) {
+        if draw_button(&exit_btn, &exit_btn_p, &font, "EXIT", bx, by, btn_scale) {
+            play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
             break;
         }
         bx += exit_btn.width() * btn_scale + gap;
 
-        let _coll_clicked = draw_button(&coll_btn, &coll_btn_p, bx, by, btn_scale);
+        if draw_button(&coll_btn, &coll_btn_p, &font, "COLLECTION", bx, by, btn_scale) {
+            play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+        }
+
+        if show_options {
+            let ox = (sw - options2.width()) * 0.5;
+            let oy = (sh - options2.height()) * 0.5;
+            let ow = options2.width();
+            let oh = options2.height();
+            draw_texture(&options2, ox, oy, WHITE);
+
+            if clicked_rect(ox + ow * 0.16, oy + oh * 0.06, ow * 0.68, oh * 0.16) {
+                play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+            }
+            if clicked_rect(ox + ow * 0.16, oy + oh * 0.25, ow * 0.68, oh * 0.16) {
+                play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+            }
+            if clicked_rect(ox + ow * 0.16, oy + oh * 0.44, ow * 0.68, oh * 0.16) {
+                play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+            }
+            if clicked_rect(ox + ow * 0.16, oy + oh * 0.63, ow * 0.68, oh * 0.16) {
+                play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+            }
+            if clicked_rect(ox + ow * 0.02, oy + oh * 0.85, ow * 0.96, oh * 0.12) {
+                play_sound(&click_sfx, PlaySoundParams { looped: false, volume: 0.8 });
+                show_options = false;
+            }
+        }
 
         next_frame().await;
     }

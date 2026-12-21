@@ -1,7 +1,7 @@
-mod cards;
-mod game;
-mod jokers;
-mod scoring;
+pub mod cards;
+pub mod game;
+pub mod jokers;
+pub mod scoring;
 
 use std::collections::VecDeque;
 use std::fmt::Write as _;
