@@ -1,3 +1,16 @@
 {
-  "_comment": "npm scripts (dev = build web then tauri dev, build = build web then tauri build) and dev tools: @tauri-apps/cli and love.js"
-}
+  "name": "astro-tauri",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Astro — Telatro (LÖVE2D/Lua) running inside a Tauri native window",
+  "scripts": {
+    "build:web": "bash build-web.sh",
+    "tauri": "tauri",
+    "dev": "npm run build:web && tauri dev",
+    "build": "npm run build:web && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "love.js": "11.4.1"
+  }
+} 
