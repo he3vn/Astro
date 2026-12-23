@@ -1,1 +1,10 @@
-/target
+.DS_Store
+
+# Old macroquad/rust build
+/old/macroquad-rust/target/
+
+# New (Tauri/JS) builds (when added)
+/new/**/node_modules/
+/new/**/dist/
+/new/**/web-dist/
+/new/**/src-tauri/target/
