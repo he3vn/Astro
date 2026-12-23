@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/astroloader.jpeg" width="160">
+<img src="old/macroquad-rust/assets/astroloader.jpeg" width="160">
 
 # Astro
 
@@ -25,11 +25,11 @@
 > **AI disclosure:** AI was used for polishing, the terminal UI, bug fixes, web support (WASM + xterm.js), and setting up GitHub Pages/Releases.
 
 <div align="center">
-<a href="assets/astroloader.jpeg"><img src="docs/media/trailer.gif" width="100%"></a>
+<a href="old/macroquad-rust/assets/astroloader.jpeg"><img src="old/macroquad-rust/assets/astroloader.jpeg" width="100%"></a>
 
 | | | |
 | :---: | :---: | :---: |
-| <img src="assets/images/SCR-20261221-blku.png" width="100%" alt="Screenshot 1"> | <img src="assets/images/SCR-20261221-bnyo.png" width="100%" alt="Screenshot 2"> | <img src="assets/images/SCR-20261221-bopi.png" width="100%" alt="Screenshot 3"> |
+| <img src="old/macroquad-rust/assets/images/SCR-20261221-blku.png" width="100%" alt="Screenshot 1"> | <img src="old/macroquad-rust/assets/images/SCR-20261221-bnyo.png" width="100%" alt="Screenshot 2"> | <img src="old/macroquad-rust/assets/images/SCR-20261221-bopi.png" width="100%" alt="Screenshot 3"> |
 </div>
 
 ## Install
