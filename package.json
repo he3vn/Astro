@@ -1,8 +1,8 @@
 {
-  "name": "astro-tauri",
+  "name": "Astro",
   "private": true,
   "version": "0.1.0",
-  "description": "Astro — Telatro (LÖVE2D/Lua) running inside a Tauri native window",
+  "description": "Astro a balatro port in rust tauri with mods and online",
   "scripts": {
     "build:web": "bash build-web.sh",
     "tauri": "tauri",

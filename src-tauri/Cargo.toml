@@ -1,1 +1,12 @@
-# Rust package for the native window: depends on tauri (runtime) and tauri-build (build step).
+[package]
+name="astro-tauri"
+version="0.1.0"
+description="Astro a balatro port in rust tauri with online/mods"
+edition="2021"
+[lib]
+name="astro_lib"
+crate-type=["staticlib","cdylib","rblib"]
+[build-dependencies]
+tauri-build={ version="2", features=[] }
+[dependencies]
+tauri={ version="2",features= [] }

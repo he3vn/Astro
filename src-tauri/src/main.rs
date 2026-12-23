@@ -1,1 +1,6 @@
-// Starts the app: calls astro_tauri_lib::run().
+//Js rewriting this it wll run the app
+#![cfg_attr(not(debug_assertions),windows_subsystem="windows")]
+fn main() {
+    astro_lib::run()
+}
+

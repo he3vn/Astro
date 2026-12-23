@@ -1,1 +1,7 @@
-// Builds the Tauri window and holds native #[tauri::command] functions (start with app_data_dir).
+
+use tauri::Manager;
+#[tauri::command]
+fn app_data_dir(app: tauri::AppHandle) -> Result<String, String> {
+    app.path()
+        .app_data_dir()
+}
