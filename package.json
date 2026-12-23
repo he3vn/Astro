@@ -1,0 +1,3 @@
+{
+  "_comment": "npm scripts (dev = build web then tauri dev, build = build web then tauri build) and dev tools: @tauri-apps/cli and love.js"
+}

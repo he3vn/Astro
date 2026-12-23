@@ -1718,8 +1718,8 @@ G.FUNCS.louisf_insta = function(e)
   love.system.openURL( "https://www.instagram.com/louisfsoundtracks/" )
 end
 
-G.FUNCS.telatro_source = function(e)
-  love.system.openURL( "https://git.tomcat.sh/Telatro" )
+G.FUNCS.astro_source = function(e)
+  love.system.openURL( "https://github.com/he3vn/Astro" )
 end
 
 G.FUNCS.wishlist_steam = function(e)
