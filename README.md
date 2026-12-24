@@ -52,7 +52,7 @@ Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com
 - [X] Build the blind progression loop (Small / Big / Boss Blinds, Antes, scoring)
 - [X] Add Shop, economy (money, interest), Tarots, Planets, and core Jokers
 - [X] Make it teraminal based then build Ui
-- [ ] Build UI layout (cards, buttons, menus, HUD, Tally Joker readouts)
+- [X] Build UI layout (cards, buttons, menus, HUD, Tally Joker readouts)
 
 ### Phase 2: Online Multiplayer
 - [ ] Design client-server protocol (WebSockets / TCP in Rust)

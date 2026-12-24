@@ -5,8 +5,8 @@ description="Astro a balatro port in rust tauri with online/mods"
 edition="2021"
 [lib]
 name="astro_lib"
-crate-type=["staticlib","cdylib","rblib"]
+crate-type= ["staticlib", "cdylib", "rlib"]
 [build-dependencies]
-tauri-build={ version="2", features=[] }
+tauri-build= { version="2", features= [] }
 [dependencies]
-tauri={ version="2",features= [] }
+tauri= { version="2",features= [] }
