@@ -6255,8 +6255,8 @@ function create_UIBox_main_menu_buttons()
           UIBox_button{id = 'main_menu_play', button = not G.SETTINGS.tutorial_complete and "start_run" or "setup_run", colour = G.C.BLUE, minw = 3.65, minh = 1.55, label = {localize('b_play_cap')}, scale = text_scale*2, col = true},
           {n=G.UIT.C, config={align = "cm"}, nodes={
             UIBox_button{button = 'options', colour = G.C.ORANGE, minw = 2.65, minh = 1.35, label = {localize('b_options_cap')}, scale = text_scale * 1.2, col = true},
-            G.F_QUIT_BUTTON and {n=G.UIT.C, config={align = "cm", minw = 0.2}, nodes={}} or nil,
-            G.F_QUIT_BUTTON and UIBox_button{button = quit_func, colour = G.C.RED, minw = 2.65, minh = 1.35, label = {localize('b_quit_cap')}, scale = text_scale * 1.2, col = true} or nil,
+            {n=G.UIT.C, config={align = "cm", minw = 0.2}, nodes={}},
+            UIBox_button{id = 'online_button', button = 'online', colour = G.C.PURPLE, minw = 2.65, minh = 1.35, label = {'ONLINE'}, scale = text_scale * 1.2, col = true},
           }},
           UIBox_button{id = 'collection_button', button = "your_collection", colour = G.C.PALE_GREEN, minw = 3.65, minh = 1.55, label = {localize('b_collection_cap')}, scale = text_scale*1.5, col = true},
         }},

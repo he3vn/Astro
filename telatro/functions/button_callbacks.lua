@@ -1722,6 +1722,17 @@ G.FUNCS.astro_source = function(e)
   love.system.openURL( "https://github.com/he3vn/Astro" )
 end
 
+G.FUNCS.online = function(e)
+  G.SETTINGS.paused = true
+  G.FUNCS.overlay_menu{
+    definition = create_UIBox_generic_options({contents = {
+      {n=G.UIT.R, config={align = "cm", padding = 0.1}, nodes={
+        {n=G.UIT.T, config={text = 'Online is not ready yet.', scale = 0.5, colour = G.C.UI.TEXT_LIGHT, shadow = true}}
+      }},
+    }})
+  }
+end
+
 G.FUNCS.wishlist_steam = function(e)
   love.system.openURL( "https://store.steampowered.com/app/2379780/Balatro/#game_area_purchase" )
 end
