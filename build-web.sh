@@ -12,11 +12,12 @@ rm -rf "$BUILD"/resources/textures_preresize
 MEMORY="${MEMORY:-402653184}" #Crazy when i learnt about this thought i could make my sh use 0 memory
 npx love.js "$BUILD" "$OUT" -t Astro -m "$MEMORY" -c -v
 cp -R "$SRC"/mod/. "$OUT"/
-MEMORY="$MEMORY" python3 -c '
+PYTHON="$(command -v python3 || command -v python)"
+MEMORY="$MEMORY" "$PYTHON" -c '
 import os,pathlib
 p=pathlib.Path("web-dist/index.html")
 p.write_text(p.read_text().replace("INITIAL_MEMORY: 1149289489", "INITIAL_MEMORY: " + os.environ["MEMORY"]))'
-python3 - <<'PY'
+"$PYTHON" - <<'PY'
 import pathlib
 p = pathlib.Path("web-dist/love.js")
 s = p.read_text()
