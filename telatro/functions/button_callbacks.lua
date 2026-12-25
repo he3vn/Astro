@@ -289,7 +289,6 @@ G.FUNCS.delete_profile = function(e)
     love.filesystem.remove(G.focused_profile..'/'..'save.jkr')
     love.filesystem.remove(G.focused_profile..'/'..'meta.jkr')
     love.filesystem.remove(G.focused_profile..'/'..'unlock_notify.jkr')
-    love.filesystem.remove(G.focused_profile..'')
     G.SAVED_GAME = nil
     G.DISCOVER_TALLIES = nil
     G.PROGRESS = nil

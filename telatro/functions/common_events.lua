@@ -2113,9 +2113,12 @@ function create_card(_type, area, legendary, _rarity, skip_materialize, soulable
         local _pool, _pool_key = get_current_pool(_type, _rarity, legendary, key_append)
         center = pseudorandom_element(_pool, pseudoseed(_pool_key))
         local it = 1
-        while center == 'UNAVAILABLE' do
+        while center == 'UNAVAILABLE' and it < 1000 do
             it = it + 1
             center = pseudorandom_element(_pool, pseudoseed(_pool_key..'_resample'..it))
+        end
+        if center == 'UNAVAILABLE' or not G.P_CENTERS[center] then
+            center = 'j_joker'
         end
 
         center = G.P_CENTERS[center]

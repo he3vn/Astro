@@ -39,7 +39,7 @@ function Game:set_globals()
     self.F_HIDE_BG = false                  --Hiding the game objects when paused
     self.F_TROPHIES = false                 --use 'trophy' terminology instead of 'achievemnt'
     self.F_PS4_PLAYSTATION_GLYPHS = false   --use PS4 glyphs instead of PS5 glyphs for PS controllers
-    self.F_LOCAL_CLIPBOARD = false
+    self.F_LOCAL_CLIPBOARD = true
     self.F_SAVE_TIMER = 30
     self.F_MOBILE_UI = false
     self.F_HIDE_BETA_LANGS = nil

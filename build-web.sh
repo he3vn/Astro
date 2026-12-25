@@ -16,5 +16,15 @@ MEMORY="$MEMORY" python3 -c '
 import os,pathlib
 p=pathlib.Path("web-dist/index.html")
 p.write_text(p.read_text().replace("INITIAL_MEMORY: 1149289489", "INITIAL_MEMORY: " + os.environ["MEMORY"]))'
+python3 - <<'PY'
+import pathlib
+p = pathlib.Path("web-dist/love.js")
+s = p.read_text()
+old = 'window.addEventListener("beforeunload",function(event){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}})})'
+new = old + ';window.__astroSyncFS=function(cb){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}if(cb){cb()}})};setInterval(function(){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}})},5000);window.addEventListener("pagehide",function(){FS.syncfs(false,function(){})});document.addEventListener("visibilitychange",function(){if(document.hidden){FS.syncfs(false,function(){})}});'
+if old not in s:
+    raise SystemExit("sync patch failed: pattern not found in web-dist/love.js")
+p.write_text(s.replace(old, new))
+PY
 rm -rf "$BUILD"
 echo "Sir love.js has been bundled in $OUT"

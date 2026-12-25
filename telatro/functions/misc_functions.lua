@@ -206,15 +206,21 @@ function SWAP(t, i, j)
   t[j] = temp
 end
 
+local function _astro_rng(seed)
+  local rng = love.math.newRandomGenerator()
+  rng:setSeed(math.floor(math.abs(seed) * 1e12) % 2147483647)
+  return rng
+end
+
 function pseudoshuffle(list, seed)
-  if seed then math.randomseed(seed) end
+  local rng = seed and _astro_rng(seed) or nil
 
   if list[1] and list[1].sort_id then
     table.sort(list, function (a, b) return (a.sort_id or 1) < (b.sort_id or 2) end)
   end
 
   for i = #list, 2, -1 do
-		local j = math.random(i)
+		local j = rng and rng:random(i) or math.random(i)
 		list[i], list[j] = list[j], list[i]
 	end
 end
@@ -254,7 +260,6 @@ function get_first_legendary(_key)
 end
 
 function pseudorandom_element(_t, seed)
-  if seed then math.randomseed(seed) end
   local keys = {}
   for k, v in pairs(_t) do
       keys[#keys+1] = {k = k,v = v}
@@ -266,15 +271,33 @@ function pseudorandom_element(_t, seed)
     table.sort(keys, function (a, b) return a.k < b.k end)
   end
 
-  local key = keys[math.random(#keys)].k
+  local idx
+  if seed then
+    local rng = love.math.newRandomGenerator()
+    rng:setSeed(math.floor(math.abs(seed) * 1e12) % 2147483647)
+    idx = rng:random(#keys)
+  else
+    idx = math.random(#keys)
+  end
+  local key = keys[idx].k
   return _t[key], key 
 end
 
 function random_string(length, seed)
-  if seed then math.randomseed(seed) end
+  local rng = seed and _astro_rng(seed) or nil
   local ret = ''
   for i = 1, length do
-    ret = ret..string.char(math.random() > 0.7 and math.random(string.byte('1'),string.byte('9')) or (math.random() > 0.45 and math.random(string.byte('A'),string.byte('N')) or math.random(string.byte('P'),string.byte('Z'))))
+    local r1 = rng and rng:random() or math.random()
+    local r2 = rng and rng:random() or math.random()
+    local c
+    if r1 > 0.7 then
+      c = rng and rng:random(string.byte('1'), string.byte('9')) or math.random(string.byte('1'), string.byte('9'))
+    elseif r2 > 0.45 then
+      c = rng and rng:random(string.byte('A'), string.byte('N')) or math.random(string.byte('A'), string.byte('N'))
+    else
+      c = rng and rng:random(string.byte('P'), string.byte('Z')) or math.random(string.byte('P'), string.byte('Z'))
+    end
+    ret = ret..string.char(c)
   end
   return string.upper(ret)
 end
@@ -317,9 +340,9 @@ end
 
 function pseudorandom(seed, min, max)
   if type(seed) == 'string' then seed = pseudoseed(seed) end
-  math.randomseed(seed)
-  if min and max then return math.random(min, max)
-  else return math.random() end
+  local rng = _astro_rng(seed)
+  if min and max then return rng:random(min, max)
+  else return rng:random() end
 end
 
 function tprint(tbl, indent)

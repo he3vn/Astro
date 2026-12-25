@@ -17,3 +17,6 @@
 /new/**/dist/
 /new/**/web-dist/
 /new/**/src-tauri/target/
+
+# Reference source (local only)
+/Telatro-master 3/

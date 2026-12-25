@@ -194,7 +194,7 @@ function create_UIBox_notify_alert(_achievement, _type)
 end
 
 function create_UIBox_online_high_scores()
-  G.HTTP_MANAGER.out_channel:push({get_score = true})
+  if G.F_HTTP_SCORES and G.HTTP_MANAGER then G.HTTP_MANAGER.out_channel:push({get_score = true}) end
   local padding, col, minw = 0.05, G.C.UI.TRANSPARENT_DARK, 0
     local t = {n=G.UIT.ROOT, config = {align = 'cm', minw=minw, r = 0.1, colour = col, padding = padding}, nodes={
         {n=G.UIT.R, config={align = "cm", padding = 0.1, r = 0.1, colour = G.C.BLACK}, nodes={
@@ -4377,8 +4377,8 @@ function G.UIDEF.credits()
                         {n=G.UIT.T, config={text = "Source code available", scale = text_scale*0.5, colour = G.C.UI.TEXT_LIGHT, shadow = true}},
                       }},
                       {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
-                        UIBox_button({label = {'Source code on GitHub'}, button = 'astro_source'})
-                      }} or nil,
+                        G.F_EXTERNAL_LINKS and UIBox_button({label = {'Source code on GitHub'}, button = 'astro_source'}) or nil
+                      }},
                     }},
                     {n=G.UIT.C, config={align = "tm", padding = 0.1,outline_colour = G.C.JOKER_GREY, r = 0.1, outline = 1}, nodes={
                       {n=G.UIT.R, config={align = "cm", padding = 0}, nodes={
@@ -5415,7 +5415,7 @@ function G.UIDEF.profile_option(_profile)
       profile_data = STR_UNPACK(profile_data)
       profile_data.name = profile_data.name or ("P".._profile)
     end
-  G.PROFILES[_profile].name = profile_data and profile_data.name or ''
+  G.PROFILES[_profile].name = (profile_data and profile_data.name) or G.PROFILES[_profile].name or ''
 
   local lwidth, rwidth, scale = 1, 1, 1
   G.CHECK_PROFILE_DATA = nil

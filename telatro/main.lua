@@ -2,6 +2,7 @@
 require "engine/object"
 -- require "bit"
 require "engine/string_packer"
+require "engine/save_manager"
 require "engine/controller"
 require "back"
 require "tag"
@@ -78,7 +79,7 @@ function love.run()
 		end
 
 		run_time = math.min(love.timer.getTime() - run_time, 0.1)
-		G.FPS_CAP = G.FPS_CAP or 500
+		G.FPS_CAP = G.FPS_CAP or 120
 		if run_time < 1./G.FPS_CAP then love.timer.sleep(1./G.FPS_CAP - run_time) end
 	end
 end
@@ -126,9 +127,15 @@ function love.load()
 end
 
 function love.quit()
+	--Save pending data one last time before exit
+	if G and G.write_pending_saves then
+		G.FILE_HANDLER = G.FILE_HANDLER or {}
+		G.FILE_HANDLER.force = true
+		pcall(G.write_pending_saves, G)
+	end
 	--Steam integration
-	if G.SOUND_MANAGER then G.SOUND_MANAGER.channel:push({type = 'stop'}) end
-	if G.STEAM then G.STEAM:shutdown() end
+	if G and G.SOUND_MANAGER then G.SOUND_MANAGER.channel:push({type = 'stop'}) end
+	if G and G.STEAM then G.STEAM:shutdown() end
 end
 
 function love.update( dt )
@@ -204,7 +211,13 @@ function love.joystickaxis( joystick, axis, value )
 end
 
 function love.errhand(msg)
-	if G.F_NO_ERROR_HAND then return end
+	local tb = debug.traceback()
+	print('ASTRO_ERR: '..tostring(msg))
+	print(tb)
+	if love.filesystem then
+		pcall(love.filesystem.append, 'error.log', os.date('%Y-%m-%d %H:%M:%S')..' ASTRO_ERR: '..tostring(msg)..'\n'..tb..'\n---\n')
+	end
+	if G and G.F_NO_ERROR_HAND then return end
 	msg = tostring(msg)
 
 	if G.SETTINGS.crashreports and _RELEASE_MODE and G.F_CRASH_REPORTS then 
