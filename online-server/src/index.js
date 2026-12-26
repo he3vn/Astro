@@ -1,3 +1,80 @@
+const NAME_RE = /^[A-Za-z0-9_]{2,16}$/;
+//Oh wait i need to type the whole alphabet and numbers gng
+const SEED_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const MAX_MSG = 4096;
+
+function newSeed() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let out = "";
+  for (let i = 0; i < 8; i++) out += SEED_CHARS[bytes[i] % SEED_CHARS.length];
+  return out;
+}
+
+function clampInt(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.trunc(n)));
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/ws") {
+      if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
+        return new Response("Connect with a WebSocket.", { status: 426 });
+      }
+      const id = env.LOBBY.idFromName("lobby");
+      return env.LOBBY.get(id).fetch(request);
+    }
+    return new Response("Astro online server is running.", {
+      headers: { "content-type": "text/plain" }
+    });
+  }
+};
+
+export class Lobby {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+  }
+
+  async fetch(request) {
+    if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
+      return new Response("Expected a WebSocket upgrade.", { status: 426 });
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ name: null });
+    server.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async loadState() {
+    let s = await this.ctx.storage.get("state");
+    if (!s || typeof s !== "object") s = {};
+    if (!s.challenges || typeof s.challenges !== "object") s.challenges = {};
+    if (!s.matches || typeof s.matches !== "object") s.matches = {};
+    return s;
+  }
+
+  saveState(s) {
+    return this.ctx.storage.put("state", s);
+  }
+
+  send(ws, obj) {
+    try { ws.send(JSON.stringify(obj)); } catch (e) {}
+  }
+
+  wsFor(sockets, name) {
+    for (const ws of sockets) {
+      const a = ws.deserializeAttachment();
+      if (a && a.name === name) return ws;
+    }
+    return null;
+  }
+
+  sendTo(sockets, name, obj) {
     const ws = this.wsFor(sockets, name);
     if (ws) this.send(ws, obj);
   }
