@@ -42,7 +42,12 @@ curl -fsSL https://raw.githubusercontent.com/he3vn/Astro/main/install.sh | sh
 After installing, just type `astro` in your terminal anytime to play.
 
 ### Windows
-Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it (or type `astro` in your terminal if added to PATH).
+Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it.
+
+Or run this in PowerShell:
+```powershell
+irm https://github.com/he3vn/Astro/releases/latest/download/astro-windows-x86_64.exe -OutFile astro.exe; .\astro.exe
+```
 
 ### Play in your browser
 Open the GitHub Pages demo: https://he3vn.github.io/Astro/
