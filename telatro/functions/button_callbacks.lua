@@ -1722,14 +1722,7 @@ G.FUNCS.astro_source = function(e)
 end
 
 G.FUNCS.online = function(e)
-  G.SETTINGS.paused = true
-  G.FUNCS.overlay_menu{
-    definition = create_UIBox_generic_options({contents = {
-      {n=G.UIT.R, config={align = "cm", padding = 0.1}, nodes={
-        {n=G.UIT.T, config={text = 'Online is not ready yet.', scale = 0.5, colour = G.C.UI.TEXT_LIGHT, shadow = true}}
-      }},
-    }})
-  }
+  if G.ASTRO_ONLINE then G.ASTRO_ONLINE.open_menu() end
 end
 
 G.FUNCS.wishlist_steam = function(e)

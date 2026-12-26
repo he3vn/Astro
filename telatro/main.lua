@@ -28,6 +28,7 @@ require "card_character"
 require "engine/particles"
 require "engine/text"
 require "challenges"
+require "engine/online"
 
 math.randomseed( G.SEED )
 
@@ -142,6 +143,7 @@ function love.update( dt )
 	--Perf monitoring checkpoint
     timer_checkpoint(nil, 'update', true)
     G:update(dt)
+    if G.ASTRO_ONLINE then G.ASTRO_ONLINE.update(dt) end
 end
 
 function love.draw()

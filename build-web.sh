@@ -26,7 +26,7 @@ else:
     p = files[0]
     s = p.read_text(encoding="utf-8")
     old = 'window.addEventListener("beforeunload",function(event){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}})})'
-    new = old + ';window.__astroSyncFS=function(cb){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}if(cb){cb()}})};setInterval(function(){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}})},5000);window.addEventListener("pagehide",function(){FS.syncfs(false,function(){})});document.addEventListener("visibilitychange",function(){if(document.hidden){FS.syncfs(false,function(){})}});'
+    new = old + ';window.__astroSyncFS=function(cb){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}if(cb){cb()}})};setInterval(function(){FS.syncfs(false,function(err){if(err){Module["printErr"](err)}})},5000);window.addEventListener("pagehide",function(){FS.syncfs(false,function(){})});document.addEventListener("visibilitychange",function(){if(document.hidden){FS.syncfs(false,function(){})}});window.__astroFS=FS;'
     if old in s:
         p.write_text(s.replace(old, new), encoding="utf-8")
     else:

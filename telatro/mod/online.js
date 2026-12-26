@@ -1,0 +1,1 @@
+var PROD_SERVER = "wss://astro-online.baconking270.workers.dev/ws";
