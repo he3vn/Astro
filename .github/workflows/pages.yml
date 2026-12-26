@@ -1,4 +1,4 @@
-name: Deploy Web Build to GitHub Pages
+name: Deploy Rust Web Demo to GitHub Pages
 
 on:
   workflow_dispatch:
@@ -18,20 +18,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 20
+          targets: wasm32-unknown-unknown
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-      - name: Build web-dist
-        run: bash build-web.sh
+      - name: Build wasm
+        working-directory: old/macroquad-rust
+        run: wasm-pack build --target web --out-dir web/pkg
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web-dist
+          path: old/macroquad-rust/web
 
   deploy:
     environment:

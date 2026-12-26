@@ -44,6 +44,10 @@ After installing, just type `astro` in your terminal anytime to play.
 ### Windows
 Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it (or type `astro` in your terminal if added to PATH).
 
+### Play in your browser
+Open the GitHub Pages demo: https://he3vn.github.io/Astro/
+This is the Rust terminal version. It runs in your browser. No install needed.
+
 ## Roadmap
 
 ### Phase 1: Core Engine (Rust + Macroquad)
@@ -88,5 +92,11 @@ next=advances to next blind,
 quit=exists the game
 
 
+
+## Credits
+
+- Balatro by LocalThunk (concept and game).
+- The web UI part (telatro) is based on telatro by infiniti20. Credit to them.
+- Rust port and web demo by he3vn.
 
 Thanks for original creator of Balatro for concept and making
