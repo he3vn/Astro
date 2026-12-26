@@ -1,0 +1,50 @@
+name: Build Rust TUI Binaries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rust-tui:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            asset: astro-macos-aarch64
+            binary: tui
+          - platform: macos-13
+            asset: astro-macos-x86_64
+            binary: tui
+          - platform: ubuntu-22.04
+            asset: astro-linux-x86_64
+            binary: tui
+          - platform: windows-latest
+            asset: astro-windows-x86_64.exe
+            binary: tui.exe
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev pkg-config
+
+      - name: Build TUI
+        working-directory: old/macroquad-rust
+        run: cargo build --release --bin tui
+
+      - name: Upload asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp "old/macroquad-rust/target/release/${{ matrix.binary }}" "${{ matrix.asset }}"
+          gh release upload v0.1.0 "${{ matrix.asset }}" --clobber
