@@ -35,23 +35,31 @@
 ## Install
 
 ### macOS & Linux (One-line installer)
-Run this in your terminal (no Rust required) — it installs `astro` and starts the game:
+
+Week 9 (old Rust version):
 ```sh
 curl -fsSL https://raw.githubusercontent.com/he3vn/Astro/main/install.sh | sh
+```
+
+Week 10 (new Tauri version):
+```sh
+curl -fsSL https://raw.githubusercontent.com/he3vn/Astro/main/install-week10.sh | sh
 ```
 After installing, just type `astro` in your terminal anytime to play.
 
 ### Windows
-Download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it.
+- Week 9 (old Rust version): download `astro-windows-x86_64.exe` from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it.
+- Week 10 (new Tauri version): download the week10 setup exe from the [Latest Release](https://github.com/he3vn/Astro/releases/latest) and run it.
 
-Or run this in PowerShell:
+Or run this in PowerShell (week 9):
 ```powershell
 irm https://github.com/he3vn/Astro/releases/latest/download/astro-windows-x86_64.exe -OutFile astro.exe; .\astro.exe
 ```
 
 ### Play in your browser
-Open the GitHub Pages demo: https://he3vn.github.io/Astro/
-This is the Rust terminal version. It runs in your browser. No install needed.
+- Week 9 (old Rust version): https://he3vn.github.io/Astro/
+- Week 10 (new version): https://bitastro.pages.dev/
+Both run in your browser. No install needed.
 
 ## Roadmap
 
@@ -64,10 +72,10 @@ This is the Rust terminal version. It runs in your browser. No install needed.
 - [X] Build UI layout (cards, buttons, menus, HUD, Tally Joker readouts)
 
 ### Phase 2: Online Multiplayer
-- [ ] Design client-server protocol (WebSockets / TCP in Rust)
-- [ ] Build matchmaking & lobby server (1v1 and parties up to 8)
-- [ ] Sync game state, PvP blinds, and reconnect handling
-- [ ] Add casual, ranked, and Battle Royale modes
+- [X] Design client-server protocol (WebSockets / TCP in Rust)
+- [X] Build matchmaking & lobby server (1v1 and parties up to 8)
+- [X] Sync game state, PvP blinds, and reconnect handling
+- [X] Add casual, ranked, and Battle Royale modes
 
 ### Phase 3: Extra Content & Tools
 - [ ] Add 4 new stakes after Gold Stake

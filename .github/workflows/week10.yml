@@ -1,0 +1,83 @@
+name: Build and Release Week 10 (Tauri)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-web:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install npm dependencies
+        run: npm ci
+      - name: Build web bundle
+        run: bash build-web.sh
+      - name: Upload web-dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web-dist
+
+  release:
+    needs: build-web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            asset: astro-week10-macos-aarch64
+            binary: astro
+          - platform: macos-13
+            asset: astro-week10-macos-x86_64
+            binary: astro
+          - platform: ubuntu-22.04
+            asset: astro-week10-linux-x86_64
+            binary: astro
+          - platform: windows-latest
+            asset: astro-week10-windows-x86_64.exe
+            binary: astro.exe
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Download web-dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web-dist
+
+      - name: Build Tauri
+        run: npx tauri build
+
+      - name: Upload raw binary
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SRC="src-tauri/target/release/${{ matrix.binary }}"
+          cp "$SRC" "${{ matrix.asset }}"
+          chmod +x "${{ matrix.asset }}" 2>/dev/null || true
+          gh release view week10 >/dev/null 2>&1 || gh release create week10 --title "Astro Week 10" --notes "Week 10 Tauri builds for macOS, Windows, and Linux. Type astro to run (macOS/Linux). Windows uses the setup exe."
+          gh release upload week10 "${{ matrix.asset }}" --clobber
