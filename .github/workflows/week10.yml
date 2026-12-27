@@ -75,6 +75,7 @@ jobs:
           path: web-dist
 
       - name: Build Tauri
+        shell: bash
         run: |
           if [ -n "${{ matrix.target }}" ]; then
             npx tauri build --target ${{ matrix.target }}
