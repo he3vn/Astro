@@ -33,15 +33,19 @@ jobs:
           - platform: macos-latest
             asset: astro-week10-macos-aarch64
             binary: astro
-          - platform: macos-13
+            target: ""
+          - platform: macos-latest
             asset: astro-week10-macos-x86_64
             binary: astro
+            target: "x86_64-apple-darwin"
           - platform: ubuntu-22.04
             asset: astro-week10-linux-x86_64
             binary: astro
+            target: ""
           - platform: windows-latest
             asset: astro-week10-windows-x86_64.exe
             binary: astro.exe
+            target: ""
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -58,6 +62,8 @@ jobs:
           node-version: 20
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
 
       - name: Install npm dependencies
         run: npm ci
@@ -69,14 +75,23 @@ jobs:
           path: web-dist
 
       - name: Build Tauri
-        run: npx tauri build
+        run: |
+          if [ -n "${{ matrix.target }}" ]; then
+            npx tauri build --target ${{ matrix.target }}
+          else
+            npx tauri build
+          fi
 
       - name: Upload raw binary
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          SRC="src-tauri/target/release/${{ matrix.binary }}"
+          if [ -n "${{ matrix.target }}" ]; then
+            SRC="src-tauri/target/${{ matrix.target }}/release/${{ matrix.binary }}"
+          else
+            SRC="src-tauri/target/release/${{ matrix.binary }}"
+          fi
           cp "$SRC" "${{ matrix.asset }}"
           chmod +x "${{ matrix.asset }}" 2>/dev/null || true
           gh release view week10 >/dev/null 2>&1 || gh release create week10 --title "Astro Week 10" --notes "Week 10 Tauri builds for macOS, Windows, and Linux. Type astro to run (macOS/Linux). Windows uses the setup exe."
